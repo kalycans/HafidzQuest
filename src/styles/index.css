@@ -147,6 +147,10 @@
     border: 1.5px solid var(--color-ink);
   }
 
+  .ink-error-border {
+    border: 1.5px solid var(--color-error);
+  }
+
   .ink-stack-shadow {
     box-shadow: 4px 4px 0 0 var(--color-ink);
   }
