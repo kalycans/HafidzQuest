@@ -39,6 +39,64 @@ function mapPlayError(error: unknown): PlayError {
   };
 }
 
+type PlayOutcome =
+  | { type: 'session'; session: QuizSession; profile?: Profile; redirectTo?: string }
+  | { type: 'error'; error: PlayError }
+  | { type: 'redirect'; to: string };
+
+interface PlayOperation {
+  key: string;
+  promise: Promise<PlayOutcome>;
+  applied: boolean;
+}
+
+async function runPlayLoad(input: {
+  sessionId: string;
+  search: string;
+  profile: Profile | null;
+}): Promise<PlayOutcome> {
+  const { sessionId, search, profile } = input;
+  if (!profile) {
+    return {
+      type: 'error',
+      error: {
+        kind: 'notfound',
+        title: 'Profil belum dipilih',
+        message: 'Pilih atau buat profil terlebih dahulu untuk mulai bermain.',
+      },
+    };
+  }
+  try {
+    if (sessionId === 'baru') {
+      const spec = parseStartSpec(search, profile);
+      if (!spec) return { type: 'redirect', to: '/mode' };
+      const res = await startSession({ profile, ...spec });
+      return {
+        type: 'session',
+        session: res.session,
+        profile: res.profile,
+        redirectTo: `/main/${res.session.id}`,
+      };
+    }
+
+    const found = await getSession(sessionId);
+    if (!found || found.profileId !== profile.id) {
+      return {
+        type: 'error',
+        error: {
+          kind: 'notfound',
+          title: 'Sesi tidak ditemukan',
+          message: 'Sesi ini tidak ada di profil yang sedang aktif. Mulai permainan baru dari beranda.',
+        },
+      };
+    }
+    if (found.status === 'finished') return { type: 'redirect', to: `/hasil/${found.id}` };
+    return { type: 'session', session: found };
+  } catch (err) {
+    return { type: 'error', error: mapPlayError(err) };
+  }
+}
+
 /**
  * Mengelola sesi permainan: memulai sesi baru (/main/baru), memuat sesi berjalan
  * dari IndexedDB (/main/:id), menyimpan jawaban segera, dan melanjutkan soal.
@@ -54,70 +112,48 @@ export function usePlaySession(sessionId: string) {
   const [attempt, setAttempt] = useState(0);
   const [advancing, setAdvancing] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const runKeyRef = useRef<string | null>(null);
+  const operationRef = useRef<PlayOperation | null>(null);
 
   useEffect(() => {
     if (!ready) return;
     const runKey = `${attempt}|${sessionId}|${location.search}|${profile?.id ?? 'none'}`;
-    if (runKeyRef.current === runKey) return;
-    runKeyRef.current = runKey;
-    let cancelled = false;
+    let active = true;
 
-    void (async () => {
-      if (!profile) {
-        setError({
-          kind: 'notfound',
-          title: 'Profil belum dipilih',
-          message: 'Pilih atau buat profil terlebih dahulu untuk mulai bermain.',
-        });
-        setLoading(false);
-        return;
-      }
+    // Di StrictMode (mode development) efek dipasang, dibersihkan, lalu dipasang lagi
+    // dengan kunci sama. Operasi yang sama dipakai ulang agar tidak mulai dua kali dan
+    // hasilnya tetap diterapkan oleh pemasangan efek yang aktif.
+    if (operationRef.current?.key !== runKey) {
       setLoading(true);
       setError(null);
       setActionError(null);
-      try {
-        if (sessionId === 'baru') {
-          const spec = parseStartSpec(location.search, profile);
-          if (!spec) {
-            navigate('/mode', { replace: true });
-            return;
-          }
-          const res = await startSession({ profile, ...spec });
-          if (cancelled) return;
-          activateProfile(res.profile);
-          setSession(res.session);
-          setLoading(false);
-          navigate(`/main/${res.session.id}`, { replace: true });
-          return;
-        }
+      operationRef.current = {
+        key: runKey,
+        promise: runPlayLoad({ sessionId, search: location.search, profile: profile ?? null }),
+        applied: false,
+      };
+    }
 
-        const found = await getSession(sessionId);
-        if (cancelled) return;
-        if (!found || found.profileId !== profile.id) {
-          setError({
-            kind: 'notfound',
-            title: 'Sesi tidak ditemukan',
-            message: 'Sesi ini tidak ada di profil yang sedang aktif. Mulai permainan baru dari beranda.',
-          });
-          setLoading(false);
-          return;
-        }
-        if (found.status === 'finished') {
-          navigate(`/hasil/${found.id}`, { replace: true });
-          return;
-        }
-        setSession(found);
-        setLoading(false);
-      } catch (err) {
-        if (cancelled) return;
-        setError(mapPlayError(err));
-        setLoading(false);
+    const operation = operationRef.current;
+    void operation.promise.then((outcome) => {
+      if (!active || operation.applied) return;
+      operation.applied = true;
+      if (outcome.type === 'redirect') {
+        navigate(outcome.to, { replace: true });
+        return;
       }
-    })();
+      if (outcome.type === 'error') {
+        setError(outcome.error);
+        setLoading(false);
+        return;
+      }
+      if (outcome.profile) activateProfile(outcome.profile);
+      setSession(outcome.session);
+      setLoading(false);
+      if (outcome.redirectTo) navigate(outcome.redirectTo, { replace: true });
+    });
 
     return () => {
-      cancelled = true;
+      active = false;
     };
   }, [ready, attempt, sessionId, location.search, profile, activateProfile, navigate]);
 
