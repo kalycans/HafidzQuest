@@ -1,12 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import type { Category, Portion, QuizMode, RangeSelection } from '../../../types/quiz';
 import { PageBody, PageShell } from '../../../app/PageShell';
 import { BackHeader } from '../../../components/BackHeader';
 import { Button } from '../../../components/Button';
 import { StackedCard } from '../../../components/StackedCard';
+import { useOnlineStatus } from '../../../components/useOnlineStatus';
 import { useProfile } from '../../../components/ProfileContext';
-import { quranIndex, surahMetaOf } from '../../../services/quran';
+import { prefetchQuranSource, quranIndex, surahMetaOf } from '../../../services/quran';
 import { bankSizeForSelection } from '../logic/bank';
 import {
   ALL_COUNTS,
@@ -29,6 +30,7 @@ export function RangePage() {
   const params = useParams();
   const navigate = useNavigate();
   const { profile } = useProfile();
+  const online = useOnlineStatus();
   const mode = isQuizMode(params.mode) ? params.mode : null;
 
   const last = profile?.lastSelection;
@@ -66,6 +68,14 @@ export function RangePage() {
   const choices = useMemo(() => countChoices(bankSize), [bankSize]);
   const effectiveCount = isCountAllowed(choices, selectedCount) ? selectedCount : defaultCount(choices);
   const canStart = mode !== null && availability.enabled && bankSize > 0;
+
+  // Panaskan materi rentang yang sedang dipilih (jeda singkat agar tidak memuat
+  // setiap ketukan pilihan) sehingga menekan "Mulai" tidak menunggu unduhan.
+  useEffect(() => {
+    if (!mode || !availability.enabled || !online) return;
+    const timer = window.setTimeout(() => prefetchQuranSource(selection), 250);
+    return () => window.clearTimeout(timer);
+  }, [mode, availability.enabled, online, selection]);
 
   if (!mode) {
     return <Navigate to="/mode" replace />;

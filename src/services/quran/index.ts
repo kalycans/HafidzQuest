@@ -25,8 +25,27 @@ export function isQuranLoadError(error: unknown): error is QuranLoadError {
 
 const surahCache = new Map<number, Promise<SurahText>>();
 
+// Juz 30 (surat 76-114) juga tersedia sebagai satu bundel berkas agar permainan
+// pertama cukup memuat satu permintaan, bukan 39 berkas terpisah.
+const JUZ30_FIRST_SURAH = 76;
+const JUZ30_LAST_SURAH = 114;
+const JUZ30_BUNDLE_PATH = '/data/juz30.json';
+let juz30Bundle: Promise<Map<number, SurahText>> | null = null;
+
 function surahFilePath(n: number): string {
   return `/data/surah/${String(n).padStart(3, '0')}.json`;
+}
+
+function isJuz30Surah(n: number): boolean {
+  return n >= JUZ30_FIRST_SURAH && n <= JUZ30_LAST_SURAH;
+}
+
+function offlineError(): QuranLoadError {
+  return new QuranLoadError('offline', 'Tidak ada koneksi internet. Sambungkan lalu coba lagi.');
+}
+
+function networkError(): QuranLoadError {
+  return new QuranLoadError('network', 'Data ayat gagal dimuat. Periksa koneksi lalu coba lagi.');
 }
 
 function validateSurah(n: number, data: unknown): SurahText {
@@ -55,45 +74,95 @@ function validateSurah(n: number, data: unknown): SurahText {
   return surah as SurahText;
 }
 
-/**
- * Memuat satu surat dari berkas lokal. Hasil di-cache per surat.
- * Gagal jaringan/offline melempar QuranLoadError agar halaman bisa menampilkan keadaan gagal.
- */
-export function getSurahText(n: number): Promise<SurahText> {
-  if (!Number.isInteger(n) || n < 1 || n > 114) {
-    return Promise.reject(new QuranLoadError('invalid', 'Nomor surat tidak dikenal.'));
+/** Mengunduh satu berkas surat langsung dari /data/surah tanpa memicu bundel Juz 30. */
+async function fetchSurahFile(n: number): Promise<SurahText> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw offlineError();
+  let response: Response;
+  try {
+    response = await fetch(surahFilePath(n));
+  } catch {
+    throw networkError();
   }
+  if (!response.ok) throw networkError();
+  let json: unknown;
+  try {
+    json = await response.json();
+  } catch {
+    throw new QuranLoadError('invalid', `Data surat ${n} rusak. Coba muat ulang.`);
+  }
+  return validateSurah(n, json);
+}
+
+function cacheSurah(n: number, start: () => Promise<SurahText>): Promise<SurahText> {
   const cached = surahCache.get(n);
   if (cached) return cached;
-
-  const promise = (async () => {
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      throw new QuranLoadError('offline', 'Tidak ada koneksi internet. Sambungkan lalu coba lagi.');
-    }
-    let response: Response;
-    try {
-      response = await fetch(surahFilePath(n));
-    } catch {
-      throw new QuranLoadError('network', 'Data ayat gagal dimuat. Periksa koneksi lalu coba lagi.');
-    }
-    if (!response.ok) {
-      throw new QuranLoadError('network', 'Data ayat gagal dimuat. Periksa koneksi lalu coba lagi.');
-    }
-    let json: unknown;
-    try {
-      json = await response.json();
-    } catch {
-      throw new QuranLoadError('invalid', `Data surat ${n} rusak. Coba muat ulang.`);
-    }
-    return validateSurah(n, json);
-  })();
-
+  const promise = start();
   surahCache.set(n, promise);
   promise.catch(() => {
     // Jangan menyimpan kegagalan agar tombol "Coba lagi" benar-benar memuat ulang.
     if (surahCache.get(n) === promise) surahCache.delete(n);
   });
   return promise;
+}
+
+function loadJuz30Bundle(): Promise<Map<number, SurahText>> {
+  if (juz30Bundle) return juz30Bundle;
+  const bundle = (async () => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) throw offlineError();
+    let response: Response;
+    try {
+      response = await fetch(JUZ30_BUNDLE_PATH);
+    } catch {
+      throw networkError();
+    }
+    if (!response.ok) throw networkError();
+    let json: unknown;
+    try {
+      json = await response.json();
+    } catch {
+      throw new QuranLoadError('invalid', 'Data Juz 30 rusak. Coba muat ulang.');
+    }
+    const surahs = (json as { surahs?: unknown } | null)?.surahs;
+    const expected = JUZ30_LAST_SURAH - JUZ30_FIRST_SURAH + 1;
+    if (!Array.isArray(surahs) || surahs.length !== expected) {
+      throw new QuranLoadError('invalid', 'Data Juz 30 tidak lengkap. Coba muat ulang.');
+    }
+    const byNumber = new Map<number, SurahText>();
+    for (let i = 0; i < surahs.length; i++) {
+      const n = JUZ30_FIRST_SURAH + i;
+      byNumber.set(n, validateSurah(n, surahs[i]));
+    }
+    return byNumber;
+  })();
+  juz30Bundle = bundle;
+  bundle.catch(() => {
+    // Kosongkan cache bundel yang gagal agar percobaan berikutnya memuat ulang.
+    if (juz30Bundle === bundle) juz30Bundle = null;
+  });
+  return bundle;
+}
+
+/**
+ * Memuat satu surat. Surat Juz 30 (76-114) diambil dari bundel /data/juz30.json
+ * satu kali; surat lain dari /data/surah/NNN.json. Hasil di-cache per surat.
+ * Gagal jaringan/offline melempar QuranLoadError agar halaman bisa menampilkan keadaan gagal.
+ */
+export function getSurahText(n: number): Promise<SurahText> {
+  if (!Number.isInteger(n) || n < 1 || n > 114) {
+    return Promise.reject(new QuranLoadError('invalid', 'Nomor surat tidak dikenal.'));
+  }
+  if (isJuz30Surah(n)) {
+    return cacheSurah(n, () => loadJuz30Bundle().then((byNumber) => byNumber.get(n)!));
+  }
+  return cacheSurah(n, () => fetchSurahFile(n));
+}
+
+/** Satu surat langsung dari berkasnya (tanpa bundel) untuk pratinjau ringan di landing. */
+function getSurahTextSingle(n: number): Promise<SurahText> {
+  if (!Number.isInteger(n) || n < 1 || n > 114) {
+    return Promise.reject(new QuranLoadError('invalid', 'Nomor surat tidak dikenal.'));
+  }
+  return cacheSurah(n, () => fetchSurahFile(n));
 }
 
 function addSurah(out: Set<number>, n: number): void {
@@ -150,6 +219,18 @@ export async function loadQuranSource(selection: RangeSelection): Promise<QuranS
   };
 }
 
+/**
+ * Memanaskan cache surat untuk rentang terpilih lebih awal (mis. saat anak masih
+ * memilih rentang) agar tombol "Mulai" tidak menunggu unduhan.
+ */
+export function prefetchQuranSource(selection: RangeSelection): void {
+  for (const n of surahNumbersForSelection(selection)) {
+    void getSurahText(n).catch(() => {
+      // Kegagalan prefetch tidak perlu ditampilkan; "Mulai" akan mencoba memuat lagi.
+    });
+  }
+}
+
 /** Meta ringkas surat untuk tampilan (dari indeks, tanpa memuat teks). */
 export function surahMetaOf(n: number) {
   const meta = quranIndex.surahs[n - 1];
@@ -159,7 +240,8 @@ export function surahMetaOf(n: number) {
 /** Ayat tertentu untuk pratinjau (mis. ilustrasi landing). null bila belum/gagal dimuat. */
 export async function getAyahPreview(s: number, a: number): Promise<Ayah | null> {
   try {
-    const surah = await getSurahText(s);
+    // Sengaja satu berkas saja agar landing tidak mengunduh seluruh bundel Juz 30.
+    const surah = await getSurahTextSingle(s);
     return surah.ayat[a - 1] ?? null;
   } catch {
     return null;

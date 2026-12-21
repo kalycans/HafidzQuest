@@ -26,7 +26,7 @@ Yang belum tersambung: login Santri Genqupa, login dan dashboard admin (menunggu
 │   ├── 12-development-roadmap.md
 │   ├── design.md       kontrak tampilan (warna, font, komponen)
 │   └── stitch/         mockup HTML referensi dari Stitch
-├── public/             ikon PWA, font Uthmanic Hafs, data 114 surah
+├── public/             ikon PWA, font Uthmanic Hafs, data 114 surah + bundel Juz 30
 ├── scripts/            pembuat data EQuran.id dan ikon PWA
 ├── src/                aplikasi React (app, features, services, components, dll.)
 ├── supabase/           belum dibuat (menunggu backend Supabase)

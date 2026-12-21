@@ -8,7 +8,7 @@ Mengacu pada `06-system-architecture.md`, `07-database-design.md`, dan `10-tech-
 hafidzquest/                 # akar repo ini
 ├── .claude/skills/          # Aturan kerja agent (7 skill)
 ├── docs/                    # Dokumen 01-12, design.md, stitch/ (mockup referensi)
-├── public/                  # favicon, icons/ (PNG PWA), fonts/ (Uthmanic Hafs), data/surah/ (114 JSON)
+├── public/                  # favicon, icons/ (PNG PWA), fonts/ (Uthmanic Hafs), data/surah/ (114 JSON), data/juz30.json (bundel surat 76-114)
 ├── scripts/
 │   ├── fetch-quran.mjs      # Mengambil teks & audio EQuran.id + metadata juz/rub'
 │   └── generate-icons.mjs   # Membuat ikon PWA dari SVG
@@ -26,7 +26,7 @@ hafidzquest/                 # akar repo ini
 │   │   ├── profile/pages/   # ProfilePage (H-08)
 │   │   └── admin/pages/     # AdminLoginPage (H-09), AdminPendingPage (H-10 s.d. H-12, pending)
 │   ├── services/
-│   │   ├── quran/           # Satu pintu EQuran.id + cad pada perangkat (index.ts)
+│   │   ├── quran/           # Satu pintu EQuran.id + bundel Juz 30 + prefetch (index.ts)
 │   │   ├── db/              # IndexedDB Dexie: skema (db.ts) dan repository.ts
 │   │   └── supabase/        # config.ts (env); klien/akses data menyusul
 │   ├── components/          # Button, BackHeader, BottomNav, StackedCard, Lantern, States, ConfirmDialog, dsb.
@@ -49,7 +49,8 @@ hafidzquest/                 # akar repo ini
 Struktur di atas adalah target akhir. Saat ini `supabase/`, `services/sync/`, dan `tests/e2e/` belum ada.
 Halaman login Genqupa dan seluruh halaman admin masih berupa keadaan jujur "belum tersambung" sampai proyek
 Supabase dikonfigurasi. Fitur unduh materi offline dan sinkronisasi juga belum dibuat; PWA saat ini baru
-melakukan precache kerangka aplikasi dan runtime cache untuk data surah serta audio.
+melakukan precache kerangka aplikasi dan runtime cache untuk data surah, bundel Juz 30, serta audio. Saat memilih rentang,
+materi yang dibutuhkan mulai diunduh lebih awal, dan bank soal yang masih tersedia dipakai ulang tanpa memuat ulang data.
 
 ## 2. Tanggung Jawab Modul
 

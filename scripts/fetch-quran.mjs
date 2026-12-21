@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = join(ROOT, 'public', 'data');
 const SURAH_DIR = join(DATA_DIR, 'surah');
+const JUZ30_BUNDLE_FILE = join(DATA_DIR, 'juz30.json');
+const JUZ30_FIRST = 76;
+const JUZ30_LAST = 114;
 const QARI = '05';
 const EQURAN = 'https://equran.id/api/v2';
 const ALQURAN_CLOUD = 'https://api.alquran.cloud/v1';
@@ -217,12 +220,18 @@ async function main() {
     const file = join(SURAH_DIR, `${String(s.nomor).padStart(3, '0')}.json`);
     await writeFile(file, JSON.stringify(s), 'utf8');
   }
+  // Bundel Juz 30 agar permainan pertama cukup memuat satu berkas, bukan 39 berkas terpisah.
+  const juz30Surahs = surahs.filter((s) => s.nomor >= JUZ30_FIRST && s.nomor <= JUZ30_LAST);
+  if (juz30Surahs.length !== JUZ30_LAST - JUZ30_FIRST + 1) {
+    throw new Error('Data Juz 30 tidak lengkap untuk bundel');
+  }
+  await writeFile(JUZ30_BUNDLE_FILE, JSON.stringify({ surahs: juz30Surahs }), 'utf8');
   await mkdir(join(ROOT, 'src', 'data'), { recursive: true });
   await writeFile(join(ROOT, 'src', 'data', 'quran-index.json'), JSON.stringify(index), 'utf8');
   await rm(join(DATA_DIR, 'index.json'), { force: true });
 
   console.log('Selesai:');
-  console.log(`  surat      : ${surahs.length}`);
+  console.log(`  surat      : ${surahs.length} (bundel Juz 30: surat ${JUZ30_FIRST}-${JUZ30_LAST})`);
   console.log(`  total ayat : ${index.totalAyahs}`);
   console.log(`  rub'       : ${index.rubs.length}`);
   console.log(`  ayat kembar: ${index.duplicateAyahs.length} ayat dalam ${index.duplicateGroups.length} kelompok`);
