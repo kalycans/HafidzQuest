@@ -4,7 +4,9 @@ PWA kuis muraja'ah Al-Qur'an untuk anak tahfidz usia 3-15 tahun. Anak menjawab s
 
 ## Status
 
-Tahap 0 (validasi dan cek teknis). Belum ada kode aplikasi. Urutan pengerjaan ada di `docs/12-development-roadmap.md`.
+Versi lokal sudah bisa dimainkan sebagai Santri Umum: buat atau pilih profil, mainkan tiga mode kuis dengan teks dan audio dari data EQuran.id, lihat hasil serta ayat untuk diulang, lalu kelola profil di perangkat (IndexedDB). Kerangka PWA sudah di-precache sehingga Beranda dan sesi yang sedang berjalan tetap terbuka saat offline.
+
+Yang belum tersambung: login Santri Genqupa, login dan dashboard admin (menunggu proyek Supabase), serta alur unduh materi offline dan sinkronisasi. Halaman terkait menampilkan keadaan "belum tersambung" apa adanya. Rincian ada di `docs/11-project-structure.md`.
 
 ## Peta folder
 
@@ -24,11 +26,14 @@ Tahap 0 (validasi dan cek teknis). Belum ada kode aplikasi. Urutan pengerjaan ad
 │   ├── 12-development-roadmap.md
 │   ├── design.md       kontrak tampilan (warna, font, komponen)
 │   └── stitch/         mockup HTML referensi dari Stitch
+├── public/             ikon PWA, font Uthmanic Hafs, data 114 surah
+├── scripts/            pembuat data EQuran.id dan ikon PWA
+├── src/                aplikasi React (app, features, services, components, dll.)
+├── supabase/           belum dibuat (menunggu backend Supabase)
+├── tests/              belum dibuat (pengujian end-to-end)
 ├── CLAUDE.md           aturan singkat untuk agent
 └── README.md
 ```
-
-Saat Tahap 1 dimulai, folder `src/`, `public/`, `scripts/`, `supabase/`, dan `tests/` dibuat mengikuti `docs/11-project-structure.md`.
 
 ## Stack
 

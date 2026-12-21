@@ -1,0 +1,105 @@
+import type { Category, Portion, QuizMode, RangeSelection } from '../types/quiz';
+
+// Label antarmuka berbahasa Indonesia untuk mode, porsi, dan tanggal.
+// Aturan permainan tetap di features/quiz/logic; berkas ini hanya teks tampilan.
+
+export const MODE_LABELS: Record<QuizMode, string> = {
+  sambung_ayat: 'Sambung Ayat',
+  sambung_surat: 'Sambung Surat',
+  tebak_surat: 'Tebak Nama Surat',
+};
+
+export const MODE_TAGLINES: Record<QuizMode, string> = {
+  sambung_ayat: 'Lanjutkan potongan ayat dengan pilihan yang tepat.',
+  sambung_surat: 'Hubungkan akhir surat dengan ayat pertama surat berikutnya.',
+  tebak_surat: 'Kenali nama surat dari potongan ayat yang tampil.',
+};
+
+export const MODE_ICONS: Record<QuizMode, string> = {
+  sambung_ayat: 'auto_stories',
+  sambung_surat: 'format_list_numbered',
+  tebak_surat: 'quiz',
+};
+
+/** Kata kerja instruksi di layar permainan. */
+export const MODE_INSTRUCTIONS: Record<QuizMode, string> = {
+  sambung_ayat: 'Pilih lanjutan ayat yang tepat:',
+  sambung_surat: 'Pilih ayat pertama surat berikutnya:',
+  tebak_surat: 'Pilih nama surat untuk potongan ayat ini:',
+};
+
+export const PORTION_LABELS: Record<Portion, string> = {
+  '1/8': '1/8',
+  '1/4': '1/4',
+  '1/2_awal': '1/2 Awal',
+  '1/2_akhir': '1/2 Akhir',
+  full: 'Full',
+};
+
+export const PORTION_FULL_LABELS: Record<Portion, string> = {
+  '1/8': '1/8 bagian',
+  '1/4': '1/4 bagian',
+  '1/2_awal': '1/2 awal',
+  '1/2_akhir': '1/2 akhir',
+  full: 'satu juz penuh',
+};
+
+export function modeLabel(mode: QuizMode | string | undefined): string {
+  if (mode === 'sambung_ayat' || mode === 'sambung_surat' || mode === 'tebak_surat') {
+    return MODE_LABELS[mode];
+  }
+  return 'Kuis';
+}
+
+export function modeIcon(mode: QuizMode): string {
+  return MODE_ICONS[mode];
+}
+
+export function modeDescription(mode: QuizMode): string {
+  return MODE_TAGLINES[mode];
+}
+
+export function modeInstruction(mode: QuizMode): string {
+  return MODE_INSTRUCTIONS[mode];
+}
+
+export function portionLabel(portion: Portion | string): string {
+  if (portion === '1/8' || portion === '1/4' || portion === '1/2_awal' || portion === '1/2_akhir' || portion === 'full') {
+    return PORTION_LABELS[portion];
+  }
+  return String(portion);
+}
+
+export function categoryLabel(category: Category): string {
+  return category === 'juz30' ? 'Juz 30' : 'Juz 1-29';
+}
+
+export function selectionTitle(selection: RangeSelection): string {
+  if (selection.category === 'juz30') {
+    return `Juz 'Amma (Juz 30) · ${portionLabel(selection.portion)}`;
+  }
+  return `Juz ${selection.juz} · ${portionLabel(selection.portion)}`;
+}
+
+export function selectionShort(selection: RangeSelection): string {
+  if (selection.category === 'juz30') return `Juz 30 ${portionLabel(selection.portion)}`;
+  return `Juz ${selection.juz} ${portionLabel(selection.portion)}`;
+}
+
+/** Format tanggal perangkat, mis. "21 Des 2026". */
+export function formatDateId(iso: string | undefined): string {
+  if (!iso) return '-';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '-';
+  try {
+    return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+  } catch {
+    return date.toLocaleDateString();
+  }
+}
+
+/** Inisial untuk avatar bulat: huruf pertama username. */
+export function initialOf(name: string): string {
+  const trimmed = name.trim();
+  return trimmed ? Array.from(trimmed)[0].toUpperCase() : '?';
+}
