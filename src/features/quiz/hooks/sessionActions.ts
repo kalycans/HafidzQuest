@@ -10,7 +10,7 @@ import {
 } from '../logic/session';
 import { buildQuestionBank } from '../logic/bank';
 import { mulberry32 } from '../logic/rng';
-import { makeId } from '../../../lib/id';
+import { makeUuid } from '../../../lib/id';
 import { quranIndex, loadQuranSource } from '../../../services/quran';
 import {
   getBank,
@@ -212,7 +212,7 @@ export async function startSession(args: StartSessionArgs): Promise<StartSession
     // Saat itu belum perlu memuat materi; lempar penanda agar materi dimuat lalu bank diisi ulang.
     drawn = drawSessionFromBank({
       ...drawArgs,
-      sessionId: makeId('sesi'),
+      sessionId: makeUuid(),
       buildFresh: () => {
         throw NEEDS_FRESH;
       },
@@ -226,7 +226,7 @@ export async function startSession(args: StartSessionArgs): Promise<StartSession
     try {
       drawn = drawSessionFromBank({
         ...drawArgs,
-        sessionId: makeId('sesi'),
+        sessionId: makeUuid(),
         buildFresh: freshBuilder(source),
       });
     } catch {

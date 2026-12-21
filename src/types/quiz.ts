@@ -59,6 +59,8 @@ export interface Question {
 }
 
 export interface SessionAnswer {
+  /** UUID jawaban yang dibuat di perangkat untuk sinkronisasi idempoten. */
+  id?: string;
   questionKey: string;
   selectedKey: string;
   isCorrect: boolean;
@@ -81,6 +83,8 @@ export interface QuizSession {
   finishedAt?: string;
   /** Tanggal perangkat saat sesi selesai (BR-10). */
   localDate?: string;
+  /** Waktu saat sesi dikonfirmasi tersimpan di server. */
+  syncedAt?: string;
 }
 
 export interface WrongItem {
@@ -145,4 +149,23 @@ export interface Profile {
   lastOptionCount?: number;
   lastChallenge?: boolean;
   lastPlayedAt?: string;
+}
+
+export type OutboxKind = 'upsert_umum_santri' | 'sync_session' | 'delete_umum_santri';
+
+export interface OutboxItem {
+  id: string;
+  kind: OutboxKind;
+  profileId: string;
+  profileType: 'umum' | 'genqupa';
+  sessionId?: string;
+  payload?: {
+    username: string;
+    consentAt: string;
+    createdAt: string;
+  };
+  createdAt: string;
+  attempts: number;
+  lastError?: string;
+  blockedReason?: 'inactive_account' | 'auth_mismatch' | 'validation';
 }

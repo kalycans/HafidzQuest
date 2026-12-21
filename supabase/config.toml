@@ -1,0 +1,13 @@
+# Konfigurasi proyek Supabase untuk HafidzQuest.
+# Pastikan Anonymous Sign-Ins aktif di Dashboard Supabase (Authentication -> Providers).
+
+[auth]
+enable_anonymous_sign_ins = true
+
+# Verifikasi JWT dilakukan di dalam fungsi masing-masing agar kompatibel
+# dengan kunci publishable (sb_publishable_...) maupun anon JWT serta preflight CORS.
+[functions.auth-login]
+verify_jwt = false
+
+[functions.admin-santri]
+verify_jwt = false
