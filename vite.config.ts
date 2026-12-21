@@ -3,8 +3,8 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Konfigurasi PWA: kerangka aplikasi di-precache; berkas data surah dan audio
-// memakai runtime cache agar bisa diputar ulang tanpa internet setelah terunduh.
+// Konfigurasi PWA: kerangka aplikasi di-precache; berkas data surah, bundel Juz 30,
+// dan audio memakai runtime cache agar bisa diputar ulang tanpa internet setelah terunduh.
 export default defineConfig({
   plugins: [
     react(),
@@ -45,7 +45,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/data\//],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.startsWith('/data/surah/'),
+            urlPattern: ({ url }) => url.pathname.startsWith('/data/'),
             handler: 'CacheFirst',
             options: {
               cacheName: 'hq-surah-v1',

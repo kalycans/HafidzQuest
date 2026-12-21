@@ -1,7 +1,13 @@
 import type { Profile, QuizMode, QuizSession, RangeSelection, StoredBank } from '../../../types/quiz';
+import type { QuranSource } from '../../../types/quran';
 import { isValidSelection, modeAvailability } from '../logic/range';
 import { normalizeOptionCount } from '../logic/bank';
-import { bankKeyFor, createEmptyBank, drawSessionFromBank } from '../logic/session';
+import {
+  bankKeyFor,
+  createEmptyBank,
+  drawSessionFromBank,
+  type DrawSessionResult,
+} from '../logic/session';
 import { buildQuestionBank } from '../logic/bank';
 import { mulberry32 } from '../logic/rng';
 import { makeId } from '../../../lib/id';
@@ -133,7 +139,6 @@ export async function startSession(args: StartSessionArgs): Promise<StartSession
   }
 
   const nowIso = new Date().toISOString();
-  const source = await loadQuranSource(selection);
   const key = bankKeyFor({
     profileId: profile.id,
     mode,
@@ -144,11 +149,32 @@ export async function startSession(args: StartSessionArgs): Promise<StartSession
   const seed = freshSeed();
   let buildCounter = 0;
 
+  // Materi Al-Qur'an baru dimuat bila bank belum ada atau perlu diisi ulang.
+  // Bank yang masih tersedia dipakai langsung agar "Mulai lagi" tidak menunggu jaringan.
+  let sourcePromise: Promise<QuranSource> | null = null;
+  const loadSource = () => (sourcePromise ??= loadQuranSource(selection));
+  const freshBuilder =
+    (source: QuranSource) =>
+    (input: { unseenFirst: string[]; excludeKeys: string[] }) => {
+      buildCounter += 1;
+      return buildQuestionBank({
+        mode,
+        selection,
+        source,
+        optionCount,
+        isChallenge,
+        unseenFirst: input.unseenFirst,
+        excludeKeys: input.excludeKeys,
+        rng: mulberry32((seed + buildCounter * 0x9e3779b9) >>> 0),
+      });
+    };
+
   const existing = await getBank(key);
   let bank: StoredBank;
   if (existing && existing.questions.length > 0) {
     bank = existing;
   } else {
+    const source = await loadSource();
     const questions = buildQuestionBank({
       mode,
       selection,
@@ -173,36 +199,40 @@ export async function startSession(args: StartSessionArgs): Promise<StartSession
     });
   }
 
-  const buildFresh = (input: { unseenFirst: string[]; excludeKeys: string[] }) => {
-    buildCounter += 1;
-    return buildQuestionBank({
-      mode,
-      selection,
-      source,
-      optionCount,
-      isChallenge,
-      unseenFirst: input.unseenFirst,
-      excludeKeys: input.excludeKeys,
-      rng: mulberry32((seed + buildCounter * 0x9e3779b9) >>> 0),
-    });
+  const drawArgs = {
+    bank,
+    requestedCount: args.questionCount,
+    startedAt: nowIso,
+    rng: mulberry32((seed ^ 0x5bd1e995) >>> 0),
   };
-
-  let drawn;
+  const NEEDS_FRESH = Symbol('needs-fresh-bank');
+  let drawn: DrawSessionResult;
   try {
+    // buildFresh hanya dipanggil drawSessionFromBank bila semua soal bank lama sudah pernah muncul.
+    // Saat itu belum perlu memuat materi; lempar penanda agar materi dimuat lalu bank diisi ulang.
     drawn = drawSessionFromBank({
-      bank,
-      requestedCount: args.questionCount,
+      ...drawArgs,
       sessionId: makeId('sesi'),
-      startedAt: nowIso,
-      rng: mulberry32((seed ^ 0x5bd1e995) >>> 0),
-      buildFresh,
+      buildFresh: () => {
+        throw NEEDS_FRESH;
+      },
     });
-  } catch {
-    throw new QuizStartError('Bank soal untuk rentang ini kosong. Coba pilih rentang atau mode lain.');
+  } catch (error) {
+    if (error !== NEEDS_FRESH) {
+      throw new QuizStartError('Bank soal untuk rentang ini kosong. Coba pilih rentang atau mode lain.');
+    }
+    // Siklus bank lama selesai: muat materi lalu isi ulang bank dengan unseenFirst (BR-19).
+    const source = await loadSource();
+    try {
+      drawn = drawSessionFromBank({
+        ...drawArgs,
+        sessionId: makeId('sesi'),
+        buildFresh: freshBuilder(source),
+      });
+    } catch {
+      throw new QuizStartError('Bank soal untuk rentang ini kosong. Coba pilih rentang atau mode lain.');
+    }
   }
-
-  await saveBank(drawn.bank);
-  await saveSession(drawn.session);
 
   const nextProfile: Profile = {
     ...profile,
@@ -212,7 +242,11 @@ export async function startSession(args: StartSessionArgs): Promise<StartSession
     lastChallenge: isChallenge,
     lastPlayedAt: nowIso,
   };
-  await saveProfile(nextProfile);
+  await Promise.all([
+    saveBank(drawn.bank),
+    saveSession(drawn.session),
+    saveProfile(nextProfile),
+  ]);
 
   return { session: drawn.session, bank: drawn.bank, profile: nextProfile, refreshed: drawn.refreshed };
 }
