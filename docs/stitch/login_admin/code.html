@@ -1,0 +1,179 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Admin — HafidzQuest</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4DB3AC',
+        'on-primary': '#1F1F29',
+        'highlight': '#FFD93D',
+        'on-highlight': '#1F1F29',
+        'accent': '#F4918F',
+        'on-accent': '#1F1F29',
+        'mint-surface': '#E3F4F2',
+        'on-mint-surface': '#1F1F29',
+        'pink-surface': '#FDE7E7',
+        'on-pink-surface': '#1F1F29',
+        'yellow-surface': '#FFF0C5',
+        'on-yellow-surface': '#1F1F29',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F2EFFD',
+        'on-surface': '#1F1F29',
+        'on-surface-variant': '#464651',
+        'outline': '#1F1F29',
+        'outline-muted': '#C7C5D3',
+        'success': '#006A65',
+        'on-success': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Nunito Sans"', 'sans-serif'],
+        'headline': ['"Nunito Sans"', 'sans-serif'],
+        'title': ['"Nunito Sans"', 'sans-serif'],
+        'body': ['"Nunito Sans"', 'sans-serif'],
+        'label': ['"Nunito Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '800' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+  <style>
+    .ink-border { border: 1.5px solid #1F1F29; }
+    .ink-stack-shadow { box-shadow: 4px 4px 0px #1F1F29; }
+  </style>
+</head>
+<body class="bg-mint-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full flex flex-col items-center justify-center px-gutter-xl py-section" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Brand Header -->
+    <header class="flex items-center gap-gutter-md mb-gutter-xl">
+      <div class="w-12 h-12 rounded-full bg-yellow-surface ink-border inline-flex items-center justify-center">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 3V6" stroke="#1F1F29" stroke-width="1.5" stroke-linecap="round"></path>
+          <rect x="8" y="6" width="12" height="3" rx="1.5" fill="#4DB3AC" stroke="#1F1F29" stroke-width="1.5"></rect>
+          <path d="M7 9H21L19.5 21C19.3 22.1 18.4 23 17.3 23H10.7C9.6 23 8.7 22.1 8.5 21L7 9Z" fill="#FFD93D" stroke="#1F1F29" stroke-width="1.5" stroke-linejoin="round"></path>
+          <circle cx="14" cy="15.5" r="2.5" fill="#FFFFFF" stroke="#1F1F29" stroke-width="1.5"></circle>
+          <path d="M9 25H19" stroke="#1F1F29" stroke-width="1.5" stroke-linecap="round"></path>
+        </svg>
+      </div>
+      <div class="flex flex-col">
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">HafidzQuest</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Panel Admin &amp; Pembimbing</span>
+      </div>
+    </header>
+
+    <!-- Centered Calm Stacked Login Card -->
+    <main class="w-full max-w-md">
+      <div class="relative w-full">
+        <div class="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-lg bg-primary ink-border" aria-hidden="true"></div>
+        <form class="relative rounded-lg bg-surface p-section ink-border flex flex-col gap-gutter-xl" onsubmit="return false;">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Login Admin</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Masuk untuk memantau progres muraja&#39;ah dan mengelola akun santri Genqupa.</p>
+          </div>
+
+          <!-- Email Field -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="w-full flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-4 text-on-surface-variant pointer-events-none" aria-hidden="true">mail</span>
+              <input type="email" name="email" placeholder="admin.contoh@hafidzquest.example" autocomplete="email" class="min-h-12 w-full rounded bg-surface pl-12 pr-gutter-lg py-gutter-md ink-border font-body text-body-lg text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-outline">
+            </div>
+          </label>
+
+          <!-- Password Field -->
+          <div class="flex flex-col gap-gutter-xs">
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="w-full flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Kata sandi</span>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined absolute left-4 text-on-surface-variant pointer-events-none" aria-hidden="true">lock</span>
+                <input id="admin-password" type="password" name="password" placeholder="Masukkan kata sandi" autocomplete="current-password" class="min-h-12 w-full rounded bg-surface pl-12 pr-12 py-gutter-md ink-border font-body text-body-lg text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-outline">
+                <button id="toggle-password" type="button" aria-label="Tampilkan kata sandi" class="absolute right-1 w-10 h-10 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                  <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </label>
+
+            <div class="flex justify-end">
+              <a href="#lupa-kata-sandi" class="min-h-12 px-gutter-sm inline-flex items-center font-label text-label-md text-on-surface-variant underline underline-offset-4 hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline rounded">
+                <span data-design-text-token="label-md">Lupa kata sandi</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <a href="../admin-progres-santri/ProgresSantri.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-12 w-full px-6 py-3 rounded-full bg-primary text-on-primary ink-border ink-stack-shadow font-label text-label-lg inline-flex items-center justify-center gap-2 transition-transform duration-state-change ease-state-change active:translate-x-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline focus-visible:ring-offset-2">
+            <span data-design-text-token="label-lg">Masuk</span>
+          </a>
+        </form>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('toggle-password');
+      var input = document.getElementById('admin-password');
+      if (!toggle || !input) return;
+      toggle.addEventListener('click', function () {
+        var isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        toggle.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+        toggle.querySelector('span').textContent = isHidden ? 'visibility_off' : 'visibility';
+      });
+    })();
+  </script>
+
+
+</body></html>

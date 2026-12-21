@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Santri Umum — HafidzQuest</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4DB3AC',
+        'on-primary': '#1F1F29',
+        'highlight': '#FFD93D',
+        'on-highlight': '#1F1F29',
+        'accent': '#F4918F',
+        'on-accent': '#1F1F29',
+        'mint-surface': '#E3F4F2',
+        'on-mint-surface': '#1F1F29',
+        'pink-surface': '#FDE7E7',
+        'on-pink-surface': '#1F1F29',
+        'yellow-surface': '#FFF0C5',
+        'on-yellow-surface': '#1F1F29',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F2EFFD',
+        'on-surface': '#1F1F29',
+        'on-surface-variant': '#464651',
+        'outline': '#1F1F29',
+        'outline-muted': '#C7C5D3',
+        'success': '#006A65',
+        'on-success': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Nunito Sans"', 'sans-serif'],
+        'headline': ['"Nunito Sans"', 'sans-serif'],
+        'title': ['"Nunito Sans"', 'sans-serif'],
+        'body': ['"Nunito Sans"', 'sans-serif'],
+        'label': ['"Nunito Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '800' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+  <style>
+    .ink-border { border: 1.5px solid #1F1F29; }
+    .ink-stack-shadow { box-shadow: 4px 4px 0px #1F1F29; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto px-page-margin py-gutter-xl flex flex-col justify-between gap-section" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Back Bar -->
+    <header class="flex items-center gap-gutter-md">
+      <a href="../landing/Landing.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Kembali ke beranda awal" class="w-12 h-12 rounded-full bg-surface text-on-surface ink-border inline-flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change hover:bg-mint-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline focus-visible:ring-offset-2">
+        <span class="material-symbols-outlined text-on-surface" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="flex flex-col">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">HafidzQuest</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Santri Umum</h1>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex flex-col gap-gutter-xl">
+
+      <!-- Stacked Notice Card: Admin can see practice data -->
+      <div class="relative w-full">
+        <div class="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-lg bg-accent ink-border" aria-hidden="true"></div>
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative rounded-lg bg-surface p-gutter-xl ink-border flex items-start gap-gutter-md">
+          <div class="w-12 h-12 rounded-full bg-pink-surface ink-border inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-on-pink-surface" aria-hidden="true">visibility</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Catatan untuk orang tua</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+              Data latihan dan hasil kuis santri umum dapat dilihat oleh admin untuk memantau perkembangan belajar.
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Parental Consent + Username Form -->
+      <form class="flex flex-col gap-gutter-lg" onsubmit="return false;">
+        <!-- Checkbox: Orang tua saya setuju -->
+        <label data-component-id="checkbox-standard" data-component-type="checkbox" data-component-variant="standard" class="min-h-12 px-gutter-lg py-gutter-md rounded bg-mint-surface ink-border flex items-center gap-gutter-md cursor-pointer select-none">
+          <input id="consent-checkbox" type="checkbox" name="persetujuan" value="setuju" class="w-6 h-6 rounded-sm ink-border text-primary focus:ring-2 focus:ring-outline focus:ring-offset-1">
+          <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-mint-surface">Orang tua saya setuju</span>
+        </label>
+
+        <!-- Username Field -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="w-full flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nama pengguna</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-4 text-on-surface-variant pointer-events-none" aria-hidden="true">person</span>
+            <input type="text" name="username" placeholder="Ketik nama panggilanmu" class="min-h-12 w-full rounded bg-surface pl-12 pr-gutter-lg py-gutter-md ink-border font-body text-body-lg text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-outline">
+          </div>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Nama ini akan tampil di halaman berandamu.</span>
+        </label>
+      </form>
+    </main>
+
+    <!-- Bottom Submit Button (disabled until checked) -->
+    <footer class="flex flex-col gap-gutter-sm pb-gutter-sm">
+      <a id="start-button" href="../beranda/Beranda.html" aria-disabled="true" tabindex="-1" data-component-id="button-primary-disabled" data-component-type="button" data-component-variant="primary" class="min-h-12 w-full px-6 py-3 rounded-full bg-outline-muted text-on-surface-variant ink-border opacity-60 cursor-not-allowed pointer-events-none font-label text-label-lg inline-flex items-center justify-center gap-2 transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg">Mulai</span>
+      </a>
+      <p id="consent-helper" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-center">
+        Centang persetujuan orang tua terlebih dahulu untuk memulai.
+      </p>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var checkbox = document.getElementById('consent-checkbox');
+      var button = document.getElementById('start-button');
+      var helper = document.getElementById('consent-helper');
+      if (!checkbox || !button) return;
+
+      checkbox.addEventListener('change', function () {
+        if (checkbox.checked) {
+          button.setAttribute('aria-disabled', 'false');
+          button.removeAttribute('tabindex');
+          button.className = 'min-h-12 w-full px-6 py-3 rounded-full bg-primary text-on-primary ink-border ink-stack-shadow font-label text-label-lg inline-flex items-center justify-center gap-2 transition-transform duration-state-change ease-state-change active:translate-x-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline focus-visible:ring-offset-2';
+          if (helper) helper.hidden = true;
+        } else {
+          button.setAttribute('aria-disabled', 'true');
+          button.setAttribute('tabindex', '-1');
+          button.className = 'min-h-12 w-full px-6 py-3 rounded-full bg-outline-muted text-on-surface-variant ink-border opacity-60 cursor-not-allowed pointer-events-none font-label text-label-lg inline-flex items-center justify-center gap-2 transition-colors duration-state-change ease-state-change';
+          if (helper) helper.hidden = false;
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>
