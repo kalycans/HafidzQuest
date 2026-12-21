@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Landing — HafidzQuest</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4DB3AC',
+        'on-primary': '#1F1F29',
+        'highlight': '#FFD93D',
+        'on-highlight': '#1F1F29',
+        'accent': '#F4918F',
+        'on-accent': '#1F1F29',
+        'mint-surface': '#E3F4F2',
+        'on-mint-surface': '#1F1F29',
+        'pink-surface': '#FDE7E7',
+        'on-pink-surface': '#1F1F29',
+        'yellow-surface': '#FFF0C5',
+        'on-yellow-surface': '#1F1F29',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F2EFFD',
+        'on-surface': '#1F1F29',
+        'on-surface-variant': '#464651',
+        'outline': '#1F1F29',
+        'outline-muted': '#C7C5D3',
+        'success': '#006A65',
+        'on-success': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Nunito Sans"', 'sans-serif'],
+        'headline': ['"Nunito Sans"', 'sans-serif'],
+        'title': ['"Nunito Sans"', 'sans-serif'],
+        'body': ['"Nunito Sans"', 'sans-serif'],
+        'label': ['"Nunito Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '800' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+  <style>
+    .ink-border { border: 1.5px solid #1F1F29; }
+    .ink-stack-shadow { box-shadow: 4px 4px 0px #1F1F29; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto px-page-margin py-gutter-xl flex flex-col justify-between gap-section" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Brand Header -->
+    <header class="flex items-center justify-center pt-gutter-sm">
+      <div class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-yellow-surface ink-border">
+        <!-- Friendly Lantern & Star Mark -->
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 3V6" stroke="#1F1F29" stroke-width="1.5" stroke-linecap="round"></path>
+          <rect x="8" y="6" width="12" height="3" rx="1.5" fill="#4DB3AC" stroke="#1F1F29" stroke-width="1.5"></rect>
+          <path d="M7 9H21L19.5 21C19.3 22.1 18.4 23 17.3 23H10.7C9.6 23 8.7 22.1 8.5 21L7 9Z" fill="#FFD93D" stroke="#1F1F29" stroke-width="1.5" stroke-linejoin="round"></path>
+          <circle cx="14" cy="15.5" r="2.5" fill="#FFFFFF" stroke="#1F1F29" stroke-width="1.5"></circle>
+          <path d="M9 25H19" stroke="#1F1F29" stroke-width="1.5" stroke-linecap="round"></path>
+        </svg>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">HafidzQuest</span>
+      </div>
+    </header>
+
+    <!-- Main Hero Stacked Illustration & Headline -->
+    <main class="flex flex-col items-center gap-gutter-xl">
+      <!-- Stacked Card Illustration -->
+      <div class="relative w-full max-w-xs">
+        <div class="absolute inset-0 translate-x-2 translate-y-2 rounded-lg bg-accent ink-border" aria-hidden="true"></div>
+        <div class="relative rounded-lg bg-mint-surface p-gutter-xl ink-border flex flex-col items-center gap-gutter-md text-center">
+          <!-- Playful Quest Path Illustration -->
+          <svg width="160" height="108" viewBox="0 0 160 108" fill="none" aria-hidden="true">
+            <!-- Decorative Stars -->
+            <path d="M24 22L26.5 27.5L32 30L26.5 32.5L24 38L21.5 32.5L16 30L21.5 27.5L24 22Z" fill="#FFD93D" stroke="#1F1F29" stroke-width="1.5" stroke-linejoin="round"></path>
+            <path d="M136 18L138 22L142 24L138 26L136 30L134 26L130 24L134 22L136 18Z" fill="#F4918F" stroke="#1F1F29" stroke-width="1.5" stroke-linejoin="round"></path>
+            <!-- Open Book / Mushaf Card -->
+            <rect x="38" y="28" width="84" height="58" rx="12" fill="#FFFFFF" stroke="#1F1F29" stroke-width="1.5"></rect>
+            <line x1="80" y1="28" x2="80" y2="86" stroke="#1F1F29" stroke-width="1.5"></line>
+            <!-- Abstract Verse Lines (no Arabic text) -->
+            <rect x="48" y="42" width="22" height="6" rx="3" fill="#4DB3AC" stroke="#1F1F29" stroke-width="1.5"></rect>
+            <rect x="48" y="54" width="22" height="6" rx="3" fill="#E3F4F2" stroke="#1F1F29" stroke-width="1.5"></rect>
+            <rect x="90" y="42" width="22" height="6" rx="3" fill="#FFD93D" stroke="#1F1F29" stroke-width="1.5"></rect>
+            <rect x="90" y="54" width="22" height="6" rx="3" fill="#FDE7E7" stroke="#1F1F29" stroke-width="1.5"></rect>
+            <!-- Floating Badge -->
+            <circle cx="80" cy="88" r="14" fill="#FFD93D" stroke="#1F1F29" stroke-width="1.5"></circle>
+            <path d="M75 88L78.5 91.5L85.5 84.5" stroke="#1F1F29" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+
+          <div class="w-full rounded bg-surface px-gutter-md py-gutter-sm ink-border">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Teks ayat dari API</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Headline & Friendly Subcopy -->
+      <div class="text-center flex flex-col items-center gap-gutter-sm px-gutter-sm">
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface text-balance">Muraja&#39;ah jadi petualangan</h1>
+        <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty max-w-xs">Kuis hafalan Al-Qur&#39;an yang ramah untuk usia 3–15 tahun. Tenang, seru, dan tanpa batas waktu.</p>
+      </div>
+    </main>
+
+    <!-- Action Buttons & Admin Link -->
+    <footer class="flex flex-col items-center gap-gutter-md pb-gutter-sm">
+      <!-- Primary Button: Santri Genqupa -->
+      <a href="../login-santri-genqupa/LoginSantriGenqupa.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-12 w-full px-6 py-3 rounded-full bg-primary text-on-primary ink-border ink-stack-shadow font-label text-label-lg inline-flex items-center justify-center gap-2 transition-transform duration-state-change ease-state-change active:translate-x-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline focus-visible:ring-offset-2">
+        <span class="material-symbols-outlined text-on-primary" aria-hidden="true">school</span>
+        <span data-design-text-token="label-lg">Santri Genqupa</span>
+      </a>
+
+      <!-- Secondary Button: Santri Umum -->
+      <a href="../santri-umum/SantriUmum.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-12 w-full px-6 py-3 rounded-full bg-mint-surface text-on-mint-surface ink-border ink-stack-shadow font-label text-label-lg inline-flex items-center justify-center gap-2 transition-transform duration-state-change ease-state-change active:translate-x-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline focus-visible:ring-offset-2">
+        <span class="material-symbols-outlined text-on-mint-surface" aria-hidden="true">explore</span>
+        <span data-design-text-token="label-lg">Santri Umum</span>
+      </a>
+
+      <!-- Text Link: Login admin -->
+      <a href="../admin-login/LoginAdmin.html" class="min-h-12 px-gutter-lg inline-flex items-center justify-center font-label text-label-md text-on-surface-variant underline underline-offset-4 hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline rounded-full">
+        <span data-design-text-token="label-md">Login admin</span>
+      </a>
+    </footer>
+
+  </div>
+
+
+</body></html>

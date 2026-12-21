@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Santri — HafidzQuest Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4DB3AC',
+        'on-primary': '#1F1F29',
+        'highlight': '#FFD93D',
+        'on-highlight': '#1F1F29',
+        'accent': '#F4918F',
+        'on-accent': '#1F1F29',
+        'mint-surface': '#E3F4F2',
+        'on-mint-surface': '#1F1F29',
+        'pink-surface': '#FDE7E7',
+        'on-pink-surface': '#1F1F29',
+        'yellow-surface': '#FFF0C5',
+        'on-yellow-surface': '#1F1F29',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F2EFFD',
+        'on-surface': '#1F1F29',
+        'on-surface-variant': '#464651',
+        'outline': '#1F1F29',
+        'outline-muted': '#C7C5D3',
+        'success': '#006A65',
+        'on-success': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Nunito Sans"', 'sans-serif'],
+        'headline': ['"Nunito Sans"', 'sans-serif'],
+        'title': ['"Nunito Sans"', 'sans-serif'],
+        'body': ['"Nunito Sans"', 'sans-serif'],
+        'label': ['"Nunito Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '800' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+  <style>
+    .ink-border { border: 1.5px solid #1F1F29; }
+    .ink-border-r { border-right: 1.5px solid #1F1F29; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Teal Sidebar (Shared Shell) -->
+    <aside class="min-h-[1024px] w-64 shrink-0 bg-primary text-on-primary ink-border-r p-gutter-xl flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-section">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-full bg-yellow-surface ink-border inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-on-surface" aria-hidden="true">lightbulb</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-primary">HafidzQuest</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary">Panel Admin</span>
+          </div>
+        </div>
+
+        <nav aria-label="Menu admin" class="flex flex-col gap-gutter-sm">
+          <a href="../admin-progres-santri/ProgresSantri.html" aria-current="page" class="min-h-12 px-gutter-lg rounded-full bg-surface text-on-surface ink-border font-label text-label-lg inline-flex items-center gap-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+            <span class="material-symbols-outlined text-on-surface" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="label-lg">Progres santri</span>
+          </a>
+          <a href="../admin-kelola-akun/KelolaAkun.html" class="min-h-12 px-gutter-lg rounded-full bg-primary text-on-primary hover:bg-mint-surface font-label text-label-lg inline-flex items-center gap-gutter-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+            <span class="material-symbols-outlined text-on-primary" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg">Kelola akun</span>
+          </a>
+        </nav>
+      </div>
+
+      <a href="../admin-login/LoginAdmin.html" class="min-h-12 px-gutter-lg rounded-full bg-mint-surface text-on-mint-surface ink-border font-label text-label-lg inline-flex items-center gap-gutter-md hover:bg-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+        <span class="material-symbols-outlined text-on-mint-surface" aria-hidden="true">logout</span>
+        <span data-design-text-token="label-lg">Keluar</span>
+      </a>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-section flex flex-col gap-gutter-xl max-w-6xl">
+      <!-- Contextual Header with Back Button + Filters -->
+      <header class="flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <a href="../admin-progres-santri/ProgresSantri.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Kembali ke progres santri" class="w-12 h-12 rounded-full bg-surface text-on-surface ink-border inline-flex items-center justify-center shrink-0 hover:bg-mint-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+            <span class="material-symbols-outlined text-on-surface" aria-hidden="true">arrow_back</span>
+          </a>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">aisyah_contoh01</h1>
+              <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-highlight text-on-highlight ink-border">Genqupa</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Detail aktivitas dan akurasi latihan santri</p>
+          </div>
+        </div>
+
+        <!-- Date & Mode Filters -->
+        <div class="flex items-center gap-gutter-md">
+          <label class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Tanggal</span>
+            <select class="min-h-12 rounded-full bg-surface px-gutter-lg py-gutter-sm ink-border font-body text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+              <option>30 hari terakhir</option>
+              <option>7 hari terakhir</option>
+              <option>Hari ini</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Mode</span>
+            <select class="min-h-12 rounded-full bg-surface px-gutter-lg py-gutter-sm ink-border font-body text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+              <option>Semua mode</option>
+              <option>Sambung Ayat</option>
+              <option>Sambung Surat</option>
+              <option>Tebak Nama Surat</option>
+            </select>
+          </label>
+        </div>
+      </header>
+
+      <!-- Active Days & Session Count Cards -->
+      <section aria-label="Ringkasan aktivitas santri" class="grid grid-cols-3 gap-gutter-xl">
+        <div class="rounded-lg bg-mint-surface p-gutter-xl ink-border flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Hari aktif</span>
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-mint-surface tabular-nums">12 hari</span>
+        </div>
+        <div class="rounded-lg bg-yellow-surface p-gutter-xl ink-border flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Jumlah sesi</span>
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-yellow-surface tabular-nums">18 sesi</span>
+        </div>
+        <div class="rounded-lg bg-pink-surface p-gutter-xl ink-border flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Akurasi rata-rata</span>
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-pink-surface tabular-nums">86%</span>
+        </div>
+      </section>
+
+      <!-- Two-Column Detail: Accuracy per Surah + 10 Most Missed Verses -->
+      <div class="grid grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Accuracy per Surah -->
+        <section aria-label="Akurasi per surat" class="col-span-5 rounded-lg bg-surface p-gutter-xl ink-border flex flex-col gap-gutter-lg">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Akurasi per surat</h2>
+
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">An-Naba&#39;</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">92%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-mint-surface ink-border overflow-hidden">
+                <div class="h-full w-11/12 bg-primary"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">An-Nazi&#39;at</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">85%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-mint-surface ink-border overflow-hidden">
+                <div class="h-full w-5/6 bg-primary"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">&#39;Abasa</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">78%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-mint-surface ink-border overflow-hidden">
+                <div class="h-full w-3/4 bg-highlight"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">At-Takwir</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">88%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-mint-surface ink-border overflow-hidden">
+                <div class="h-full w-5/6 bg-primary"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Al-Infitar</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">81%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-mint-surface ink-border overflow-hidden">
+                <div class="h-full w-4/5 bg-primary"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10 Most Missed Verses -->
+        <section aria-label="10 ayat paling sering salah" class="col-span-7 rounded-lg bg-surface p-gutter-xl ink-border flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">10 ayat paling sering salah</h2>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Urutan terbanyak</span>
+          </div>
+
+          <ol class="grid grid-cols-2 gap-gutter-sm">
+            <li class="rounded bg-pink-surface p-gutter-md ink-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-pink-surface">1. &#39;Abasa : 19</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Teks ayat dari API</span>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-error tabular-nums">5×</span>
+            </li>
+            <li class="rounded bg-pink-surface p-gutter-md ink-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-pink-surface">2. An-Nazi&#39;at : 31</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Teks ayat dari API</span>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-error tabular-nums">4×</span>
+            </li>
+            <li class="rounded bg-pink-surface p-gutter-md ink-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-pink-surface">3. Al-Infitar : 8</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Teks ayat dari API</span>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-error tabular-nums">4×</span>
+            </li>
+            <li class="rounded bg-pink-surface p-gutter-md ink-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-pink-surface">4. At-Takwir : 14</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Teks ayat dari API</span>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-error tabular-nums">3×</span>
+            </li>
+            <li class="rounded bg-surface p-gutter-md ink-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">5. An-Naba&#39; : 24</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Teks ayat dari API</span>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">3×</span>
+            </li>
+            <li class="rounded bg-surface p-gutter-md ink-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">6. &#39;Abasa : 27</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Teks ayat dari API</span>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">2×</span>
+            </li>
+            <li class="rounded bg-surface p-gutter-md ink-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">7. An-Nazi&#39;at : 18</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Teks ayat dari API</span>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">2×</span>
+            </li>
+            <li class="rounded bg-surface p-gutter-md ink-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">8. At-Takwir : 22</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Teks ayat dari API</span>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">2×</span>
+            </li>
+            <li class="rounded bg-surface p-gutter-md ink-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">9. Al-Infitar : 15</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Teks ayat dari API</span>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">2×</span>
+            </li>
+            <li class="rounded bg-surface p-gutter-md ink-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">10. An-Naba&#39; : 38</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Teks ayat dari API</span>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">1×</span>
+            </li>
+          </ol>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+
+</body></html>
