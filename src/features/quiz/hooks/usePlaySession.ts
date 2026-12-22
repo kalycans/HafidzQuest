@@ -2,7 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { Profile, QuizSession } from '../../../types/quiz';
 import { useProfile } from '../../../components/ProfileContext';
-import { getSession, saveSession } from '../../../services/db/repository';
+import {
+  getSession,
+  saveSession,
+  withUmumQuotaIncrement,
+} from '../../../services/db/repository';
+import { queueAndSyncStudentSession } from '../../../services/supabase/studentRpc';
 import { isQuranLoadError } from '../../../services/quran';
 import { recordActiveDate, toLocalDateString } from '../logic/lantern';
 import { advanceSession, answerQuestion, isCurrentAnswered } from '../logic/session';
@@ -195,10 +200,16 @@ export function usePlaySession(sessionId: string) {
           activeDates: recordActiveDate(profile.activeDates, localDate),
           lastPlayedAt: nowIso,
         };
+        if (nextProfile.type === 'umum') {
+          nextProfile = withUmumQuotaIncrement(nextProfile, localDate, next.answers.length);
+        }
       }
       await saveSession(next);
       if (finished) {
         await persistProfile(nextProfile);
+        if (nextProfile.type === 'genqupa') {
+          void queueAndSyncStudentSession(nextProfile.id, next);
+        }
         navigate(`/hasil/${next.id}`, { replace: true });
         return;
       }

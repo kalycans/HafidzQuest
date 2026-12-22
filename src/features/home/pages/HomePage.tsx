@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PageBody, PageShell } from '../../../app/PageShell';
 import { BottomNav } from '../../../components/BottomNav';
-import { LinkButton } from '../../../components/Button';
+import { LinkButton, Button } from '../../../components/Button';
+import { GenqupaCtaModal } from '../../../components/GenqupaCtaModal';
 import { BrandMark, LitLantern } from '../../../components/Lantern';
 import { useProfile } from '../../../components/ProfileContext';
 import { StackedCard } from '../../../components/StackedCard';
 import { LoadingState } from '../../../components/States';
 import { useOnlineStatus } from '../../../components/useOnlineStatus';
 import { initialOf, modeLabel, selectionShort } from '../../../lib/quizLabels';
-import { findInProgressSession } from '../../../services/db/repository';
+import {
+  UMUM_DAILY_QUOTA,
+  findInProgressSession,
+  getUmumRemainingQuota,
+} from '../../../services/db/repository';
 import type { QuizSession } from '../../../types/quiz';
 import { computeLantern, toLocalDateString } from '../../quiz/logic/lantern';
 import { isValidSelection } from '../../quiz/logic/range';
@@ -24,6 +29,7 @@ export function HomePage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [ctaOpen, setCtaOpen] = useState(false);
 
   useEffect(() => {
     if (!ready) return;
@@ -64,6 +70,8 @@ export function HomePage() {
   }
 
   const today = toLocalDateString(new Date());
+  const isUmum = profile.type === 'umum';
+  const remainingQuota = getUmumRemainingQuota(profile, today);
   const lantern = computeLantern(profile.activeDates, today);
   const lanternTitle =
     lantern.streakDays > 0 ? `Lentera Harian · ${lantern.streakDays} Hari` : 'Lentera Harian';
@@ -173,7 +181,19 @@ export function HomePage() {
 
         {/* Mulai lagi (pengaturan terakhir) dan pilih mode */}
         <section aria-label="Mulai latihan" className="flex flex-col gap-gutter-sm">
-          {canQuickStart ? (
+          {isUmum && remainingQuota <= 0 ? (
+            <StackedCard offset="highlight" className="flex flex-col gap-gutter-sm bg-yellow-surface p-gutter-lg">
+              <p className="font-title text-title-md text-on-yellow-surface">
+                Kuota Santri Umum hari ini ({UMUM_DAILY_QUOTA} soal) sudah habis
+              </p>
+              <p className="font-body text-body-md text-on-surface-variant">
+                Gabung menjadi Santri GenQuPa untuk akses penuh Juz 1–30 tanpa batas harian!
+              </p>
+              <Button type="button" variant="primary" icon="school" onClick={() => setCtaOpen(true)}>
+                Gabung Santri GenQuPa
+              </Button>
+            </StackedCard>
+          ) : canQuickStart ? (
             <>
               <LinkButton
                 to="/main/baru"
@@ -204,6 +224,11 @@ export function HomePage() {
         </section>
       </PageBody>
       <BottomNav />
+      <GenqupaCtaModal
+        open={ctaOpen}
+        reason="quota_exhausted"
+        onClose={() => setCtaOpen(false)}
+      />
     </PageShell>
   );
 }

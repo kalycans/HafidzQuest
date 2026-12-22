@@ -14,6 +14,7 @@ import {
   saveProfile,
   setActiveProfileId,
 } from '../services/db/repository';
+import { syncPendingStudentSessions } from '../services/supabase/studentRpc';
 
 interface ProfileContextValue {
   /** Profil santri yang sedang aktif di perangkat ini. */
@@ -61,6 +62,17 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    const runSync = () => {
+      void syncPendingStudentSessions();
+    };
+    if (typeof navigator !== 'undefined' && navigator.onLine) {
+      runSync();
+    }
+    window.addEventListener('online', runSync);
+    return () => window.removeEventListener('online', runSync);
+  }, []);
 
   const activateProfile = useCallback((next: Profile) => {
     setActiveProfileId(next.id);
