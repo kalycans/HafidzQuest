@@ -207,6 +207,33 @@
   .animate-hq-shake {
     animation: hq-shake-pop 280ms ease-out forwards;
   }
+
+  .animate-hq-overlay {
+    animation: hq-overlay-in-out 1200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}
+
+@keyframes hq-overlay-in-out {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  32% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
 }
 
 @keyframes hq-pop-in {

@@ -39,12 +39,44 @@ export function setSfxMuted(muted: boolean): void {
   }
 }
 
+let activeVoAudio: HTMLAudioElement | null = null;
+
+function stopActiveVo(): void {
+  if (!activeVoAudio) return;
+  activeVoAudio.pause();
+  activeVoAudio.currentTime = 0;
+  activeVoAudio = null;
+}
+
+/**
+ * Mencoba memutar file suara lokal di `/sfx/*.mp3` (offline-ready) dengan
+ * fallback senyap ke Web Audio API apabila file audio lokal belum tersedia.
+ */
+function tryPlayLocalAudio(url: string): void {
+  if (typeof window === 'undefined' || isSfxMuted()) return;
+  try {
+    stopActiveVo();
+    const audio = new Audio(url);
+    audio.volume = 0.85;
+    activeVoAudio = audio;
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        // Fallback Web Audio API sudah berbunyi, abaikan bila file .mp3 belum ada
+      });
+    }
+  } catch {
+    // Abaikan
+  }
+}
+
 /**
  * SFX jawaban BENAR ("toeng-toeng"):
- * Dua nada naik ceria & lembut (E5 -> B5, total ~240ms) dengan triangle/sine & envelope halus.
+ * Dua nada naik ceria & lembut (E5 -> B5, total ~240ms) + suara lokal `/sfx/masyaallah.mp3` bila tersedia.
  */
 export function playCorrectSfx(): void {
   if (isSfxMuted()) return;
+  tryPlayLocalAudio('/sfx/masyaallah.mp3');
   const ctx = getAudioContext();
   if (!ctx) return;
 
@@ -73,10 +105,11 @@ export function playCorrectSfx(): void {
 
 /**
  * SFX jawaban SALAH:
- * Dua nada turun tumpul & lembut (D4 -> A3, total ~260ms) dengan sine + low-pass filter.
+ * Dua nada turun tumpul & lembut (D4 -> A3, total ~260ms) + suara lokal `/sfx/wrong-bell.mp3` bila tersedia.
  */
 export function playWrongSfx(): void {
   if (isSfxMuted()) return;
+  tryPlayLocalAudio('/sfx/wrong-bell.mp3');
   const ctx = getAudioContext();
   if (!ctx) return;
 

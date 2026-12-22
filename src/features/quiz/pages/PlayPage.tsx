@@ -5,6 +5,7 @@ import { PageBody, PageShell } from '../../../app/PageShell';
 import { AyahText } from '../../../components/AyahText';
 import { BackHeader } from '../../../components/BackHeader';
 import { Button } from '../../../components/Button';
+import { QuizFeedbackOverlay } from '../../../components/quiz/QuizFeedbackOverlay';
 import { LoadingState, ErrorState } from '../../../components/States';
 import { useAudioPlayer } from '../../../components/useAudioPlayer';
 import { modeInstruction, modeLabel } from '../../../lib/quizLabels';
@@ -95,6 +96,9 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
   const question = currentQuestion(session);
   const [sfxMuted, setSfxMutedState] = useState(() => isSfxMuted());
   const [idleStep, setIdleStep] = useState<0 | 1>(0);
+  const [feedbackOverlay, setFeedbackOverlay] = useState<{ key: string; isCorrect: boolean } | null>(
+    null,
+  );
   const triggeredQuestionRef = useRef<string | null>(null);
   const shouldAutoPlayNextRef = useRef(false);
   const startBellPlayedRef = useRef<string | null>(null);
@@ -118,11 +122,20 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
 
   useEffect(() => {
     setIdleStep(0);
+    setFeedbackOverlay(null);
     if (!currentQuestionKey || !shouldAutoPlayNextRef.current) return;
     shouldAutoPlayNextRef.current = false;
     audio.play({ key: PROMPT_AUDIO_KEY, urls: currentPromptUrls });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentQuestionKey]);
+
+  useEffect(() => {
+    if (!feedbackOverlay) return;
+    const timer = window.setTimeout(() => {
+      setFeedbackOverlay(null);
+    }, 1_200);
+    return () => window.clearTimeout(timer);
+  }, [feedbackOverlay]);
 
   // Tahap 1 (10 detik tanpa jawaban): bacakan ulang audio soal.
   // Tahap 2 (20 detik total tanpa jawaban setelah dibaca ulang): anggap tawaqquf,
@@ -139,6 +152,7 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
       triggeredQuestionRef.current = currentQuestionKey;
       audio.stop();
       playBellSfx(2);
+      setFeedbackOverlay({ key: currentQuestionKey, isCorrect: false });
       onChoose('__timeout__');
     }, 10_000);
     return () => window.clearTimeout(timer);
@@ -198,11 +212,13 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
     if (answered || triggeredQuestionRef.current === question.key) return;
     triggeredQuestionRef.current = question.key;
     audio.stop();
-    if (optionKey === question.correctKey) {
+    const correct = optionKey === question.correctKey;
+    if (correct) {
       playCorrectSfx();
     } else {
       playWrongSfx();
     }
+    setFeedbackOverlay({ key: question.key, isCorrect: correct });
     onChoose(optionKey);
   };
 
@@ -373,6 +389,11 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
           </p>
         ) : null}
       </div>
+      <QuizFeedbackOverlay
+        key={feedbackOverlay?.key ?? 'idle'}
+        visible={feedbackOverlay !== null}
+        isCorrect={feedbackOverlay?.isCorrect ?? true}
+      />
     </PageShell>
   );
 }
