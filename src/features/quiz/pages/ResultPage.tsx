@@ -9,7 +9,12 @@ import { useProfile } from '../../../components/ProfileContext';
 import { StackedCard } from '../../../components/StackedCard';
 import { ErrorState, LoadingState } from '../../../components/States';
 import { useAudioPlayer } from '../../../components/useAudioPlayer';
-import { formatDateId, modeLabel, selectionShort } from '../../../lib/quizLabels';
+import {
+  formatDateId,
+  getStudentDisplayName,
+  modeLabel,
+  selectionShort,
+} from '../../../lib/quizLabels';
 import { getSession } from '../../../services/db/repository';
 import { isQuranLoadError } from '../../../services/quran';
 import type { Question, QuizSession, WrongItem } from '../../../types/quiz';
@@ -139,6 +144,7 @@ export function ResultPage() {
   return (
     <ResultScreen
       session={session}
+      studentName={getStudentDisplayName(profile)}
       replaying={replaying}
       replayError={replayError}
       onReplay={() => void handleReplay()}
@@ -148,6 +154,7 @@ export function ResultPage() {
 
 interface ResultScreenProps {
   session: QuizSession;
+  studentName: string;
   replaying: boolean;
   replayError: string | null;
   onReplay: () => void;
@@ -180,7 +187,7 @@ function repeatContentOf(question: Question): RepeatContent {
   };
 }
 
-function ResultScreen({ session, replaying, replayError, onReplay }: ResultScreenProps) {
+function ResultScreen({ session, studentName, replaying, replayError, onReplay }: ResultScreenProps) {
   const summary = useMemo(() => summarizeSession(session), [session]);
   const audio = useAudioPlayer();
 
@@ -188,7 +195,9 @@ function ResultScreen({ session, replaying, replayError, onReplay }: ResultScree
     <PageShell>
       <div className="flex flex-1 flex-col gap-gutter-xl px-page-margin py-gutter-xl">
         <header className="text-center">
-          <span className="font-label text-label-md text-on-surface-variant">Sesi Selesai</span>
+          <span className="font-label text-label-md text-on-surface-variant">
+            Sesi Selesai · {studentName}
+          </span>
           <h1 className="font-headline text-headline-lg text-on-surface">Hasil Muraja'ah</h1>
           <p className="pt-gutter-xs font-body text-body-md text-on-surface-variant">
             {modeLabel(session.mode)} · {selectionShort(session.selection)}

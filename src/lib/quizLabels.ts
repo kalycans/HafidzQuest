@@ -110,28 +110,32 @@ export function isSuffixedUsername(value: string | undefined | null): boolean {
   return /^[a-z0-9_]+_[0-9]{2,}$/i.test(value.trim());
 }
 
+export interface StudentNameFields {
+  nama_panggilan?: string | null;
+  namaPanggilan?: string | null;
+  nickname?: string | null;
+  full_name?: string | null;
+  fullName?: string | null;
+  username?: string | null;
+}
+
 /**
  * Menentukan nama tampil santri:
- * 1. namaPanggilan / nickname (bukan string kosong dan bukan format `*_0001`)
- * 2. fallback ke fullName
+ * 1. nickname / nama_panggilan (bukan string kosong dan bukan format `*_0001`)
+ * 2. fallback ke full_name / fullName
  * 3. fallback terakhir ke username
  */
-export function displayNameOf(
-  profile: {
-    namaPanggilan?: string | null;
-    nickname?: string | null;
-    fullName?: string | null;
-    username: string;
-  } | null | undefined,
-): string {
-  if (!profile) return 'Santri';
-  const panggilan = (profile.namaPanggilan ?? profile.nickname ?? '').trim();
+export function getStudentDisplayName(student: StudentNameFields | null | undefined): string {
+  if (!student) return 'Santri';
+  const panggilan = (student.nickname ?? student.nama_panggilan ?? student.namaPanggilan ?? '').trim();
   if (panggilan.length > 0 && !isSuffixedUsername(panggilan)) {
     return panggilan;
   }
-  const full = (profile.fullName ?? '').trim();
+  const full = (student.full_name ?? student.fullName ?? '').trim();
   if (full.length > 0 && !isSuffixedUsername(full)) {
     return full;
   }
-  return profile.username;
+  return (student.username ?? '').trim() || 'Santri';
 }
+
+export const displayNameOf = getStudentDisplayName;

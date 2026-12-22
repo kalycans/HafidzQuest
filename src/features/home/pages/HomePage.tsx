@@ -9,7 +9,7 @@ import { useProfile } from '../../../components/ProfileContext';
 import { StackedCard } from '../../../components/StackedCard';
 import { LoadingState } from '../../../components/States';
 import { useOnlineStatus } from '../../../components/useOnlineStatus';
-import { displayNameOf, initialOf, modeLabel, selectionShort } from '../../../lib/quizLabels';
+import { getStudentDisplayName, initialOf, modeLabel, selectionShort } from '../../../lib/quizLabels';
 import {
   UMUM_DAILY_QUOTA,
   findInProgressSession,
@@ -72,7 +72,7 @@ export function HomePage() {
 
   const today = toLocalDateString(new Date());
   const isUmum = profile.type === 'umum';
-  const displayName = displayNameOf(profile);
+  const displayName = getStudentDisplayName(profile);
   const remainingQuota = getUmumRemainingQuota(profile, today);
   const lantern = computeLantern(profile.activeDates, today);
   const lanternTitle =

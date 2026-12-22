@@ -5,7 +5,13 @@ import { BottomNav } from '../../../components/BottomNav';
 import { LinkButton } from '../../../components/Button';
 import { useProfile } from '../../../components/ProfileContext';
 import { EmptyState, ErrorState, LoadingState } from '../../../components/States';
-import { formatDateId, modeIcon, modeLabel, selectionTitle } from '../../../lib/quizLabels';
+import {
+  formatDateId,
+  getStudentDisplayName,
+  modeIcon,
+  modeLabel,
+  selectionTitle,
+} from '../../../lib/quizLabels';
 import { listFinishedSessions } from '../../../services/db/repository';
 import type { QuizMode, QuizSession } from '../../../types/quiz';
 import { summarizeSession } from '../../quiz/logic/session';
@@ -58,8 +64,10 @@ export function HistoryPage() {
       <PageBody className="pb-gutter-xl">
         <header className="flex items-end justify-between gap-gutter-md">
           <div className="flex flex-col">
-            <span className="font-label text-label-md text-on-surface-variant">HafidzQuest</span>
-            <h1 className="font-headline text-headline-lg text-on-surface">Hasil Muraja'ah</h1>
+            <span className="font-label text-label-md text-on-surface-variant">
+              HafidzQuest · {getStudentDisplayName(profile)}
+            </span>
+            <h1 className="font-headline text-headline-lg text-on-surface">Hasil Muraja&apos;ah</h1>
           </div>
           {!loading && !loadError && sessions.length > 0 ? (
             <span className="ink-border shrink-0 rounded-full bg-mint-surface px-gutter-md py-gutter-xs font-label text-label-md tabular-nums text-on-mint-surface">
