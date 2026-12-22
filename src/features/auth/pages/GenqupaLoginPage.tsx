@@ -1,221 +1,63 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ClipboardEvent,
-  type FormEvent,
-  type KeyboardEvent,
-} from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageShell } from '../../../app/PageShell';
 import { BackHeader } from '../../../components/BackHeader';
-import { Button, LinkButton } from '../../../components/Button';
+import { Button } from '../../../components/Button';
 import { useProfile } from '../../../components/ProfileContext';
 import { StackedCard } from '../../../components/StackedCard';
 import { Notice } from '../../../components/States';
-import { useOnlineStatus } from '../../../components/useOnlineStatus';
-import { upsertGenqupaProfileFromServer } from '../../../services/db/repository';
-import {
-  AuthServiceError,
-  loginGenqupa,
-  validateGenqupaUsername,
-  type AuthErrorCode,
-} from '../../../services/supabase/auth';
-import { isSupabaseConfigured } from '../../../services/supabase/config';
+import { getOrCreateGuestProfile, upsertGenqupaProfile } from '../../../services/db/repository';
+import { isSupabaseConfigured } from '../../../services/supabase/client';
+import { loginSantriByPin } from '../../../services/supabase/studentRpc';
 
-const PIN_DIGITS = [0, 1, 2, 3, 4, 5] as const;
-
-interface LoginErrorBanner {
-  code: AuthErrorCode;
-  message: string;
-  remainingAttempts?: number;
-}
-
-function formatWaitDuration(seconds: number): string {
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  if (mins > 0 && secs > 0) return `${mins} menit ${secs} detik`;
-  if (mins > 0) return `${mins} menit`;
-  return `${secs} detik`;
-}
-
-/** H-02 Login Santri Genqupa: username + PIN 6 digit melalui Edge Function auth-login. */
+/**
+ * H-02 Login Santri GenQuPa.
+ * Memverifikasi NIS/Nama + PIN 6 digit (disimpan sebagai string agar leading zero aman)
+ * melalui RPC Supabase `login_santri_hafidzquest`.
+ */
 export function GenqupaLoginPage() {
   const navigate = useNavigate();
   const { activateProfile } = useProfile();
-  const online = useOnlineStatus();
-  const configured = isSupabaseConfigured();
 
-  const [username, setUsername] = useState('');
-  const [digits, setDigits] = useState<string[]>(['', '', '', '', '', '']);
+  const [identifier, setIdentifier] = useState('');
+  const [pin, setPin] = useState('');
+  const [showPin, setShowPin] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [errorBanner, setErrorBanner] = useState<LoginErrorBanner | null>(null);
-  const [lockoutSeconds, setLockoutSeconds] = useState(0);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const pinRefs = useRef<Array<HTMLInputElement | null>>([]);
-
-  useEffect(() => {
-    if (lockoutSeconds <= 0) return;
-    const timer = window.setInterval(() => {
-      setLockoutSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [lockoutSeconds]);
-
-  const pinValue = digits.join('');
-  const isPinError =
-    errorBanner?.code === 'invalid_credentials' ||
-    errorBanner?.code === 'rate_limited' ||
-    errorBanner?.code === 'validation';
-
-  const handleDigitChange = (index: number, raw: string) => {
-    const cleaned = raw.replace(/\D/g, '');
-    if (!cleaned) {
-      setDigits((prev) => {
-        const next = [...prev];
-        next[index] = '';
-        return next;
-      });
-      return;
-    }
-
-    if (cleaned.length > 1) {
-      setDigits((prev) => {
-        const next = [...prev];
-        for (let offset = 0; offset < cleaned.length && index + offset < 6; offset++) {
-          next[index + offset] = cleaned[offset]!;
-        }
-        return next;
-      });
-      const focusTarget = Math.min(5, index + cleaned.length);
-      pinRefs.current[focusTarget]?.focus();
-      setErrorBanner(null);
-      return;
-    }
-
-    setDigits((prev) => {
-      const next = [...prev];
-      next[index] = cleaned;
-      return next;
-    });
-    setErrorBanner(null);
-    if (index < 5) {
-      pinRefs.current[index + 1]?.focus();
-    }
-  };
-
-  const handleDigitKeyDown = (index: number, event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Backspace') {
-      if (digits[index]) {
-        event.preventDefault();
-        setDigits((prev) => {
-          const next = [...prev];
-          next[index] = '';
-          return next;
-        });
-      } else if (index > 0) {
-        event.preventDefault();
-        setDigits((prev) => {
-          const next = [...prev];
-          next[index - 1] = '';
-          return next;
-        });
-        pinRefs.current[index - 1]?.focus();
-      }
-      return;
-    }
-    if (event.key === 'ArrowLeft' && index > 0) {
-      event.preventDefault();
-      pinRefs.current[index - 1]?.focus();
-    } else if (event.key === 'ArrowRight' && index < 5) {
-      event.preventDefault();
-      pinRefs.current[index + 1]?.focus();
-    }
-  };
-
-  const handleDigitPaste = (index: number, event: ClipboardEvent<HTMLInputElement>) => {
-    const pasted = event.clipboardData.getData('text').replace(/\D/g, '');
-    if (!pasted) return;
-    event.preventDefault();
-    const startAt = pasted.length >= 6 ? 0 : index;
-    setDigits((prev) => {
-      const next = [...prev];
-      for (let i = 0; i < pasted.length && startAt + i < 6; i++) {
-        next[startAt + i] = pasted[i]!;
-      }
-      return next;
-    });
-    setErrorBanner(null);
-    const focusTarget = Math.min(5, startAt + pasted.length - 1);
-    pinRefs.current[focusTarget]?.focus();
-  };
+  const canSubmit = isSupabaseConfigured && identifier.trim().length > 0 && !submitting;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!configured || submitting || lockoutSeconds > 0) return;
-
-    if (!online) {
-      setErrorBanner({
-        code: 'offline',
-        message: 'Tidak ada koneksi internet. Sambungkan perangkat untuk masuk.',
-      });
-      return;
-    }
-
-    const check = validateGenqupaUsername(username);
-    if (!check.ok) {
-      setErrorBanner({ code: 'validation', message: check.message });
-      return;
-    }
-
-    if (pinValue.length !== 6) {
-      setErrorBanner({ code: 'validation', message: 'Lengkapi 6 angka PIN terlebih dahulu.' });
-      const firstEmpty = digits.findIndex((d) => !d);
-      pinRefs.current[firstEmpty >= 0 ? firstEmpty : 0]?.focus();
+    if (!isSupabaseConfigured || submitting) return;
+    if (!/^[0-9]{6}$/.test(pin)) {
+      setErrorMsg('PIN harus tepat 6 digit angka.');
       return;
     }
 
     setSubmitting(true);
-    setErrorBanner(null);
-
+    setErrorMsg(null);
     try {
-      const result = await loginGenqupa(check.value, pinValue);
-      const savedProfile = await upsertGenqupaProfileFromServer({
-        id: result.santri.id,
-        username: result.santri.username,
-        consentAt: result.santri.consentAt,
-        createdAt: result.santri.createdAt,
-        remoteActiveDates: result.remoteActiveDates,
-      });
-      activateProfile(savedProfile);
+      const identity = await loginSantriByPin(identifier, pin);
+      const localProfile = await upsertGenqupaProfile(identity, pin);
+      activateProfile(localProfile);
       navigate('/beranda', { replace: true });
-    } catch (error) {
-      if (error instanceof AuthServiceError) {
-        if (error.code === 'rate_limited') {
-          setLockoutSeconds(error.retryAfterSeconds ?? 300);
-        }
-        if (error.code === 'invalid_credentials') {
-          setDigits(['', '', '', '', '', '']);
-          window.setTimeout(() => pinRefs.current[0]?.focus(), 0);
-        }
-        setErrorBanner({
-          code: error.code,
-          message: error.message,
-          remainingAttempts: error.remainingAttempts,
-        });
-      } else {
-        setErrorBanner({
-          code: 'server',
-          message: 'Gagal masuk saat ini. Coba beberapa saat lagi.',
-        });
-      }
-    } finally {
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : 'NIS/Nama atau PIN tidak cocok. Pastikan PIN sesuai kartu anak di Dashboard Orang Tua qlms.genqupa.com.',
+      );
       setSubmitting(false);
     }
   };
 
-  const disabledAll = !configured;
-  const canSubmit = configured && online && !submitting && lockoutSeconds === 0;
+  const handleGuestFallback = async () => {
+    const guest = await getOrCreateGuestProfile();
+    activateProfile(guest);
+    navigate('/beranda');
+  };
 
   return (
     <PageShell>
@@ -223,7 +65,7 @@ export function GenqupaLoginPage() {
         <BackHeader
           to="/"
           eyebrow="HafidzQuest"
-          title="Login Santri Genqupa"
+          title="Login Santri GenQuPa"
           backLabel="Kembali ke beranda awal"
         />
 
@@ -232,12 +74,7 @@ export function GenqupaLoginPage() {
             offset="primary"
             className="flex flex-col gap-gutter-xl bg-mint-surface p-gutter-xl"
           >
-            <form
-              aria-describedby={!configured ? 'genqupa-pending' : undefined}
-              onSubmit={(event) => void handleSubmit(event)}
-              noValidate
-              className="flex flex-col gap-gutter-xl"
-            >
+            <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-xl">
               <div className="flex items-start gap-gutter-md">
                 <div className="ink-border inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-highlight">
                   <span
@@ -252,17 +89,17 @@ export function GenqupaLoginPage() {
                     Masuk dengan akun kelas
                   </h2>
                   <p className="font-body text-body-md text-on-surface-variant">
-                    Masukkan nama pengguna dan 6 digit PIN dari ustadz/ustadzah.
+                    Masukkan NIS atau Nama, lalu 6 digit PIN dari kartu anak di qlms.genqupa.com.
                   </p>
                 </div>
               </div>
 
               <div className="flex flex-col gap-gutter-xs">
                 <label
-                  htmlFor="genqupa-username"
+                  htmlFor="genqupa-identifier"
                   className="font-label text-label-md text-on-mint-surface"
                 >
-                  Nama pengguna
+                  NIS atau Nama
                 </label>
                 <div className="relative flex items-center">
                   <span
@@ -272,130 +109,106 @@ export function GenqupaLoginPage() {
                     person
                   </span>
                   <input
-                    id="genqupa-username"
+                    id="genqupa-identifier"
                     type="text"
-                    name="username"
-                    value={username}
-                    onChange={(event) => {
-                      setUsername(event.target.value);
-                      if (errorBanner) setErrorBanner(null);
-                    }}
-                    placeholder="Contoh: aisyah_01"
+                    name="identifier"
+                    value={identifier}
+                    onChange={(event) => setIdentifier(event.target.value)}
+                    placeholder="Contoh: 00099 atau Fathan"
                     autoComplete="username"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    disabled={disabledAll || submitting}
+                    disabled={!isSupabaseConfigured || submitting}
                     className="ink-border min-h-12 w-full rounded-field bg-surface py-gutter-md pl-12 pr-gutter-lg font-body text-body-lg text-on-surface placeholder:text-on-surface-variant disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:text-on-surface-variant"
                   />
                 </div>
               </div>
 
-              <fieldset className="flex flex-col gap-gutter-sm">
-                <legend className="mb-gutter-xs font-label text-label-md text-on-mint-surface">
-                  PIN 6 digit
-                </legend>
-                <div className="grid grid-cols-6 gap-gutter-sm">
-                  {PIN_DIGITS.map((digit) => (
-                    <input
-                      key={digit}
-                      ref={(el) => {
-                        pinRefs.current[digit] = el;
-                      }}
-                      type="password"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      maxLength={1}
-                      value={digits[digit]}
-                      onChange={(event) => handleDigitChange(digit, event.target.value)}
-                      onKeyDown={(event) => handleDigitKeyDown(digit, event)}
-                      onPaste={(event) => handleDigitPaste(digit, event)}
-                      onFocus={(event) => event.currentTarget.select()}
-                      disabled={disabledAll || submitting || lockoutSeconds > 0}
-                      aria-invalid={isPinError}
-                      aria-describedby={errorBanner ? 'genqupa-login-error' : undefined}
-                      aria-label={`Digit PIN ${digit + 1}`}
-                      className={`min-h-12 w-full rounded-sm py-gutter-md text-center font-headline text-headline-md tabular-nums disabled:cursor-not-allowed disabled:bg-surface-subtle ${
-                        isPinError
-                          ? 'ink-error-border bg-pink-surface text-on-pink-surface'
-                          : 'ink-border bg-surface text-on-surface'
-                      }`}
-                    />
-                  ))}
+              <div className="flex flex-col gap-gutter-xs">
+                <label
+                  htmlFor="genqupa-pin"
+                  className="font-label text-label-md text-on-mint-surface"
+                >
+                  PIN 6 Digit
+                </label>
+                <div className="relative flex items-center">
+                  <span
+                    className="material-symbols-outlined pointer-events-none absolute left-4 text-[22px] leading-none text-on-surface-variant"
+                    aria-hidden="true"
+                  >
+                    pin
+                  </span>
+                  <input
+                    id="genqupa-pin"
+                    type={showPin ? 'text' : 'password'}
+                    name="pin"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={pin}
+                    onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="Masukkan 6 digit PIN"
+                    autoComplete="current-password"
+                    disabled={!isSupabaseConfigured || submitting}
+                    className="ink-border min-h-12 w-full rounded-field bg-surface py-gutter-md pl-12 pr-10 font-mono text-body-lg tracking-widest text-on-surface placeholder:font-body placeholder:tracking-normal placeholder:text-on-surface-variant disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:text-on-surface-variant"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPin((prev) => !prev)}
+                    disabled={!isSupabaseConfigured || submitting}
+                    aria-label={showPin ? 'Sembunyikan PIN' : 'Lihat PIN'}
+                    className="absolute right-3 inline-flex h-8 w-8 items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {showPin ? (
+                      <EyeOff className="h-5 w-5" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-5 w-5" aria-hidden="true" />
+                    )}
+                  </button>
                 </div>
                 <p className="font-body text-body-md text-on-surface-variant">
-                  PIN terdiri dari 6 angka rahasia.
+                  PIN terdiri dari 6 angka rahasia (termasuk angka 0 di depan bila ada).
                 </p>
+              </div>
 
-                {errorBanner ? (
-                  <div
-                    id="genqupa-login-error"
-                    role="alert"
-                    className="ink-error-border flex items-start gap-gutter-sm rounded-field bg-surface px-gutter-md py-gutter-sm"
-                  >
-                    <span
-                      className="material-symbols-outlined shrink-0 text-[20px] leading-none text-error"
-                      aria-hidden="true"
-                    >
-                      error
-                    </span>
-                    <div className="flex min-w-0 flex-col gap-gutter-xs font-body text-body-md text-error">
-                      <p>
-                        {lockoutSeconds > 0
-                          ? `Terlalu banyak percobaan gagal. Coba lagi dalam ${formatWaitDuration(lockoutSeconds)}.`
-                          : errorBanner.message}
-                      </p>
-                      {lockoutSeconds === 0 &&
-                      typeof errorBanner.remainingAttempts === 'number' &&
-                      errorBanner.remainingAttempts > 0 ? (
-                        <p className="text-on-surface-variant">
-                          Sisa percobaan: {errorBanner.remainingAttempts} kali.
-                        </p>
-                      ) : null}
-                    </div>
-                  </div>
-                ) : null}
-              </fieldset>
+              {errorMsg ? (
+                <p
+                  role="alert"
+                  className="ink-border rounded-card bg-yellow-surface px-gutter-md py-gutter-sm font-body text-body-md text-error"
+                >
+                  {errorMsg}
+                </p>
+              ) : null}
 
               <Button type="submit" disabled={!canSubmit} icon="login">
-                {submitting
-                  ? 'Memeriksa...'
-                  : lockoutSeconds > 0
-                    ? `Tunggu ${formatWaitDuration(lockoutSeconds)}`
-                    : 'Masuk'}
+                {submitting ? 'Memeriksa...' : 'Masuk'}
               </Button>
             </form>
           </StackedCard>
 
-          {!configured ? (
+          {!isSupabaseConfigured ? (
             <div id="genqupa-pending">
-              <Notice icon="cloud_off" title="Belum tersambung" tone="yellow">
+              <Notice icon="cloud_off" title="Belum tersambung ke Supabase" tone="yellow">
                 <p>
-                  Login Santri Genqupa belum tersambung ke Supabase karena konfigurasi proyek di
-                  berkas lingkungan belum diisi.
-                </p>
-                <p className="pt-gutter-sm">
-                  Sementara itu, kamu tetap bisa bermain sebagai Santri Umum tanpa akun.
+                  Konfigurasi Supabase belum diisi di environment aplikasi, sehingga NIS/Nama dan
+                  PIN belum bisa diverifikasi.
                 </p>
                 <div className="pt-gutter-md">
-                  <LinkButton to="/mulai" variant="secondary" icon="explore">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    icon="explore"
+                    onClick={handleGuestFallback}
+                  >
                     Main sebagai Santri Umum
-                  </LinkButton>
+                  </Button>
                 </div>
               </Notice>
             </div>
-          ) : !online ? (
-            <Notice icon="wifi_off" title="Perangkat sedang offline" tone="yellow">
-              <p>
-                Masuk dengan akun Genqupa memerlukan koneksi internet. Jika tidak punya akun kelas,
-                kamu tetap bisa berlatih sebagai Santri Umum.
-              </p>
-            </Notice>
           ) : null}
         </main>
 
         <footer className="pb-gutter-sm text-center">
           <p className="font-body text-body-md text-on-surface-variant">
-            Lupa PIN? Minta bantuan pembimbing atau orang tua.
+            Lupa PIN? Cek kartu anak di Dashboard Orang Tua qlms.genqupa.com atau hubungi
+            pembimbing.
           </p>
         </footer>
       </div>

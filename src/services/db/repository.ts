@@ -1,14 +1,15 @@
-import type { OutboxItem, Profile, QuizSession, StoredBank } from '../../types/quiz';
-import { makeUuid } from '../../lib/id';
+import type { Profile, QuizSession, StoredBank, SyncQueueItem } from '../../types/quiz';
+import { makeId } from '../../lib/id';
 import { db } from './db';
 
-// Akses data profil, sesi, bank soal, dan antrean sinkronisasi.
-// Halaman tidak memanggil Dexie langsung.
+// Akses data profil, sesi, bank soal, dan antrean sinkronisasi. Halaman tidak memanggil Dexie langsung.
 
 const ACTIVE_PROFILE_KEY = 'hafidzquest.activeProfileId';
 
 export const USERNAME_MIN = 3;
 export const USERNAME_MAX = 30;
+export const UMUM_DAILY_QUOTA = 20;
+export const UMUM_MAX_SESSION_QUESTIONS = 10;
 
 export type UsernameValidation = { ok: true; value: string } | { ok: false; message: string };
 
@@ -58,92 +59,167 @@ export async function saveProfile(profile: Profile): Promise<void> {
   await db.profiles.put(profile);
 }
 
-/**
- * Membuat profil Santri Umum baru (FR-02, FR-03, FR-04) dan mengantrekannya ke outbox
- * agar akun anonim + baris santri dibuat di server saat online.
- */
+/** Membuat profil Santri Umum baru (FR-02, FR-03, FR-04). Username boleh sama. */
 export async function createUmumProfile(rawUsername: string, now = new Date()): Promise<Profile> {
   const check = validateUsername(rawUsername);
   if (!check.ok) throw new Error(check.message);
   const iso = now.toISOString();
   const profile: Profile = {
-    id: makeUuid(),
+    id: makeId('profil'),
     username: check.value,
     type: 'umum',
     createdAt: iso,
     consentAt: iso,
     activeDates: [],
   };
-  const outboxItem: OutboxItem = {
-    id: `umum:${profile.id}`,
-    kind: 'upsert_umum_santri',
-    profileId: profile.id,
-    profileType: 'umum',
-    payload: {
-      username: profile.username,
-      consentAt: profile.consentAt,
-      createdAt: profile.createdAt,
-    },
-    createdAt: iso,
-    attempts: 0,
-  };
-  await db.transaction('rw', db.profiles, db.outbox, async () => {
-    await db.profiles.put(profile);
-    await db.outbox.put(outboxItem);
-  });
+  await db.profiles.put(profile);
   return profile;
 }
 
-/**
- * Menyimpan atau memperbarui profil Santri Genqupa setelah login berhasil dari server,
- * sambil mempertahankan pengaturan terakhir dan tanggal aktif lokal yang belum terkirim.
- */
-export async function upsertGenqupaProfileFromServer(input: {
-  id: string;
-  username: string;
-  consentAt: string;
-  createdAt: string;
-  remoteActiveDates?: string[];
-}): Promise<Profile> {
-  const existing = await db.profiles.get(input.id);
-  const mergedDates = new Set<string>([
-    ...(existing?.activeDates ?? []),
-    ...(input.remoteActiveDates ?? []),
-  ]);
+/** Mengambil profil Santri Umum bawaan atau membuatkan satu secara instan tanpa login. */
+export async function getOrCreateGuestProfile(now = new Date()): Promise<Profile> {
+  const all = await listProfiles();
+  const existing = all.find((p) => p.type === 'umum');
+  if (existing) return existing;
+  const iso = now.toISOString();
   const profile: Profile = {
-    ...existing,
-    id: input.id,
-    username: input.username,
-    type: 'genqupa',
-    consentAt: input.consentAt,
-    createdAt: input.createdAt,
-    activeDates: [...mergedDates].sort(),
+    id: makeId('umum'),
+    username: 'Santri Umum',
+    type: 'umum',
+    createdAt: iso,
+    consentAt: iso,
+    activeDates: [],
   };
   await db.profiles.put(profile);
   return profile;
 }
 
-/** Menghapus profil beserta seluruh sesi, bank soal, dan mengantrekan hapus server untuk Santri Umum (FR-29, AC-18). */
+export interface GenqupaStudentIdentity {
+  studentId: string;
+  nis: string;
+  fullName: string;
+  nickname: string;
+  classId: string;
+  className: string;
+  username: string;
+}
+
+/** Menyimpan atau memperbarui profil lokal Santri GenQuPa setelah verifikasi RPC Supabase. */
+export async function upsertGenqupaProfile(
+  identity: GenqupaStudentIdentity,
+  pin: string,
+  now = new Date(),
+): Promise<Profile> {
+  const all = await listProfiles();
+  const existing = all.find(
+    (p) => p.type === 'genqupa' && (p.studentId === identity.studentId || p.username === identity.username),
+  );
+  const iso = now.toISOString();
+  const next: Profile = existing
+    ? {
+        ...existing,
+        username: identity.username,
+        studentId: identity.studentId,
+        nis: identity.nis,
+        fullName: identity.fullName,
+        classId: identity.classId,
+        className: identity.className,
+        pin,
+      }
+    : {
+        id: `genqupa_${identity.studentId}`,
+        username: identity.username,
+        type: 'genqupa',
+        createdAt: iso,
+        consentAt: iso,
+        activeDates: [],
+        studentId: identity.studentId,
+        nis: identity.nis,
+        fullName: identity.fullName,
+        classId: identity.classId,
+        className: identity.className,
+        pin,
+      };
+  await db.profiles.put(next);
+  return next;
+}
+
+export function getUmumQuotaUsed(profile: Profile | null, today: string): number {
+  if (!profile || profile.type !== 'umum') return 0;
+  if (profile.dailyQuotaUsed?.date !== today) return 0;
+  return profile.dailyQuotaUsed.questions;
+}
+
+export function getUmumRemainingQuota(profile: Profile | null, today: string): number {
+  if (!profile || profile.type !== 'umum') return Number.POSITIVE_INFINITY;
+  return Math.max(0, UMUM_DAILY_QUOTA - getUmumQuotaUsed(profile, today));
+}
+
+export function withUmumQuotaIncrement(profile: Profile, today: string, answeredCount: number): Profile {
+  if (profile.type !== 'umum') return profile;
+  const used = getUmumQuotaUsed(profile, today);
+  return {
+    ...profile,
+    dailyQuotaUsed: {
+      date: today,
+      questions: used + answeredCount,
+    },
+  };
+}
+
+/** Menghapus profil beserta seluruh sesi, bank soal, dan antrean sinkronisasinya (FR-29, AC-18). */
 export async function deleteProfileCascade(profileId: string): Promise<void> {
-  const nowIso = new Date().toISOString();
-  await db.transaction('rw', db.profiles, db.sessions, db.banks, db.outbox, async () => {
-    const existing = await db.profiles.get(profileId);
+  await db.transaction('rw', db.profiles, db.sessions, db.banks, db.syncQueue, async () => {
     await db.sessions.where('profileId').equals(profileId).delete();
     await db.banks.where('profileId').equals(profileId).delete();
-    await db.outbox.where('profileId').equals(profileId).delete();
+    await db.syncQueue.where('profileId').equals(profileId).delete();
     await db.profiles.delete(profileId);
-    if (existing?.type === 'umum') {
-      await db.outbox.put({
-        id: `del:${profileId}`,
-        kind: 'delete_umum_santri',
-        profileId,
-        profileType: 'umum',
-        createdAt: nowIso,
-        attempts: 0,
-      });
-    }
   });
   if (getActiveProfileId() === profileId) setActiveProfileId(null);
+}
+
+export async function enqueueSync(
+  profileId: string,
+  sessionId: string,
+  payload: Record<string, unknown>,
+  now = new Date(),
+): Promise<SyncQueueItem> {
+  const existing = await db.syncQueue.where('sessionId').equals(sessionId).first();
+  if (existing) return existing;
+  const item: SyncQueueItem = {
+    id: makeId('sync'),
+    profileId,
+    sessionId,
+    payload,
+    status: 'pending',
+    retryCount: 0,
+    createdAt: now.toISOString(),
+  };
+  await db.syncQueue.put(item);
+  return item;
+}
+
+export async function listPendingSyncs(): Promise<SyncQueueItem[]> {
+  const items = await db.syncQueue.where('status').anyOf(['pending', 'failed']).toArray();
+  return items.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+export async function markSyncDone(id: string, now = new Date()): Promise<void> {
+  await db.syncQueue.update(id, {
+    status: 'synced',
+    syncedAt: now.toISOString(),
+    lastError: undefined,
+  });
+}
+
+export async function markSyncFailed(id: string, error: string): Promise<void> {
+  const item = await db.syncQueue.get(id);
+  if (!item) return;
+  await db.syncQueue.update(id, {
+    status: 'failed',
+    retryCount: item.retryCount + 1,
+    lastError: error,
+  });
 }
 
 export async function getSession(id: string): Promise<QuizSession | undefined> {
@@ -154,87 +230,12 @@ export async function saveSession(session: QuizSession): Promise<void> {
   await db.sessions.put(session);
 }
 
-/**
- * Menyimpan sesi selesai, memperbarui profil, dan menambahkan ke antrean sinkronisasi (outbox)
- * dalam satu transaksi agar data tidak hilang bila offline atau ditutup mendadak.
- */
-export async function finishSessionAndQueueSync(
-  session: QuizSession,
-  profile: Profile,
-): Promise<void> {
-  const nowIso = session.finishedAt ?? new Date().toISOString();
-  const outboxItem: OutboxItem = {
-    id: `sync:${session.id}`,
-    kind: 'sync_session',
-    profileId: profile.id,
-    profileType: profile.type,
-    sessionId: session.id,
-    createdAt: nowIso,
-    attempts: 0,
-  };
-  await db.transaction('rw', db.sessions, db.profiles, db.outbox, async () => {
-    await db.sessions.put(session);
-    await db.profiles.put(profile);
-    await db.outbox.put(outboxItem);
-  });
-}
-
-export async function markSessionSynced(sessionId: string, syncedAt: string): Promise<void> {
-  const existing = await db.sessions.get(sessionId);
-  if (!existing) return;
-  await db.sessions.put({ ...existing, syncedAt });
-}
-
 export async function listFinishedSessions(profileId: string): Promise<QuizSession[]> {
   const rows = await db.sessions
     .where('[profileId+status]')
     .equals([profileId, 'finished'])
     .toArray();
   return rows.sort((a, b) => (b.finishedAt ?? b.startedAt).localeCompare(a.finishedAt ?? a.startedAt));
-}
-
-/** Mengantrekan sesi selesai lama (mis. sebelum Supabase tersambung) yang belum pernah tersinkron. */
-export async function queueUnsyncedFinishedSessions(profile: Profile): Promise<void> {
-  const finished = await listFinishedSessions(profile.id);
-  const unsynced = finished.filter((s) => !s.syncedAt);
-  if (unsynced.length === 0) return;
-
-  await db.transaction('rw', db.outbox, async () => {
-    if (profile.type === 'umum') {
-      const umumId = `umum:${profile.id}`;
-      const existingUmum = await db.outbox.get(umumId);
-      if (!existingUmum) {
-        await db.outbox.put({
-          id: umumId,
-          kind: 'upsert_umum_santri',
-          profileId: profile.id,
-          profileType: 'umum',
-          payload: {
-            username: profile.username,
-            consentAt: profile.consentAt,
-            createdAt: profile.createdAt,
-          },
-          createdAt: profile.createdAt,
-          attempts: 0,
-        });
-      }
-    }
-    for (const session of unsynced) {
-      const itemId = `sync:${session.id}`;
-      const existing = await db.outbox.get(itemId);
-      if (!existing) {
-        await db.outbox.put({
-          id: itemId,
-          kind: 'sync_session',
-          profileId: profile.id,
-          profileType: profile.type,
-          sessionId: session.id,
-          createdAt: session.finishedAt ?? session.startedAt,
-          attempts: 0,
-        });
-      }
-    }
-  });
 }
 
 export async function findInProgressSession(profileId: string): Promise<QuizSession | undefined> {
@@ -252,23 +253,4 @@ export async function getBank(key: string): Promise<StoredBank | undefined> {
 
 export async function saveBank(bank: StoredBank): Promise<void> {
   await db.banks.put(bank);
-}
-
-export async function listOutbox(): Promise<OutboxItem[]> {
-  return db.outbox.orderBy('createdAt').toArray();
-}
-
-export async function saveOutboxItem(item: OutboxItem): Promise<void> {
-  await db.outbox.put(item);
-}
-
-export async function removeOutboxItem(id: string): Promise<void> {
-  await db.outbox.delete(id);
-}
-
-export async function countPendingOutbox(profileId?: string): Promise<number> {
-  const items = profileId
-    ? await db.outbox.where('profileId').equals(profileId).toArray()
-    : await db.outbox.toArray();
-  return items.filter((item) => !item.blockedReason).length;
 }

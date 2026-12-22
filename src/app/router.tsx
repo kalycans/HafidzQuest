@@ -4,6 +4,8 @@ import { useProfile } from '../components/ProfileContext';
 import { LoadingState } from '../components/States';
 import { AdminLoginPage } from '../features/admin/pages/AdminLoginPage';
 import { AdminPendingPage } from '../features/admin/pages/AdminPendingPage';
+import { SuperadminDashboardPage } from '../features/admin/pages/SuperadminDashboardPage';
+import { TeacherDashboardPage } from '../features/admin/pages/TeacherDashboardPage';
 import { GenqupaLoginPage } from '../features/auth/pages/GenqupaLoginPage';
 import { LandingPage } from '../features/auth/pages/LandingPage';
 import { SantriUmumPage } from '../features/auth/pages/SantriUmumPage';
@@ -52,6 +54,8 @@ export const router = createBrowserRouter([
       { path: '/mulai', element: <SantriUmumPage /> },
       { path: '/genqupa', element: <GenqupaLoginPage /> },
       { path: '/admin', element: <AdminLoginPage /> },
+      { path: '/admin/guru', element: <TeacherDashboardPage /> },
+      { path: '/admin/superadmin', element: <SuperadminDashboardPage /> },
       { path: '/admin/*', element: <AdminPendingPage /> },
 
       // Halaman santri (butuh profil aktif)

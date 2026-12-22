@@ -1,5 +1,4 @@
-// Pemeriksaan konfigurasi Supabase. Login Genqupa dan Admin belum tersambung
-// sampai URL proyek dan anon key diisi di .env (lihat .env.example).
+import { isSupabaseConfigured as configuredFlag } from './client';
 
 export interface SupabaseConfig {
   url: string;
@@ -14,5 +13,5 @@ export function getSupabaseConfig(): SupabaseConfig | null {
 }
 
 export function isSupabaseConfigured(): boolean {
-  return getSupabaseConfig() !== null;
+  return configuredFlag;
 }

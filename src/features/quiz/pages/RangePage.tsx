@@ -4,10 +4,17 @@ import type { Category, Portion, QuizMode, RangeSelection } from '../../../types
 import { PageBody, PageShell } from '../../../app/PageShell';
 import { BackHeader } from '../../../components/BackHeader';
 import { Button } from '../../../components/Button';
+import { GenqupaCtaModal } from '../../../components/GenqupaCtaModal';
 import { StackedCard } from '../../../components/StackedCard';
 import { useOnlineStatus } from '../../../components/useOnlineStatus';
 import { useProfile } from '../../../components/ProfileContext';
+import {
+  UMUM_DAILY_QUOTA,
+  UMUM_MAX_SESSION_QUESTIONS,
+  getUmumRemainingQuota,
+} from '../../../services/db/repository';
 import { prefetchQuranSource, quranIndex, surahMetaOf } from '../../../services/quran';
+import { toLocalDateString } from '../logic/lantern';
 import { bankSizeForSelection } from '../logic/bank';
 import {
   ALL_COUNTS,
@@ -49,6 +56,12 @@ export function RangePage() {
   );
   const [selectedCount, setSelectedCount] = useState<number>(10);
   const [optionCount, setOptionCount] = useState<3 | 4>(profile?.lastOptionCount === 3 ? 3 : 4);
+  const [ctaModal, setCtaModal] = useState<'quota_exhausted' | 'locked_feature' | null>(null);
+
+  const isUmum = profile?.type === 'umum';
+  const today = toLocalDateString(new Date());
+  const remainingQuota = getUmumRemainingQuota(profile, today);
+  const UMUM_ALLOWED_PORTIONS: readonly Portion[] = ['1/8', '1/4', '1/2_akhir'];
 
   const selection = useMemo<RangeSelection>(
     () =>
@@ -94,12 +107,20 @@ export function RangePage() {
 
   const handleStart = () => {
     if (!canStart) return;
+    if (isUmum && remainingQuota <= 0) {
+      setCtaModal('quota_exhausted');
+      return;
+    }
+    const cappedCount =
+      isUmum && choices.forcedCount === null
+        ? Math.min(effectiveCount, UMUM_MAX_SESSION_QUESTIONS, remainingQuota)
+        : effectiveCount;
     const query = new URLSearchParams({
       mode,
       category: selection.category,
       juz: String(selection.juz),
       portion: selection.portion,
-      count: choices.forcedCount !== null ? 'all' : String(effectiveCount),
+      count: choices.forcedCount !== null ? 'all' : String(cappedCount),
       options: String(optionCount),
     });
     navigate(`/main/baru?${query.toString()}`);
@@ -115,6 +136,29 @@ export function RangePage() {
             title="Pilih Rentang"
             backLabel="Kembali ke pilih mode"
           />
+
+          {isUmum ? (
+            <div
+              role="status"
+              className="ink-border flex items-center justify-between gap-gutter-sm rounded-card bg-yellow-surface px-gutter-md py-gutter-sm"
+            >
+              <span className="font-body text-body-md text-on-yellow-surface">
+                Kuota Santri Umum hari ini:{' '}
+                <strong className="font-label text-label-md tabular-nums">
+                  {remainingQuota}/{UMUM_DAILY_QUOTA} soal
+                </strong>
+              </span>
+              {remainingQuota <= 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setCtaModal('quota_exhausted')}
+                  className="ink-border rounded-full bg-primary px-gutter-md py-gutter-xs font-label text-label-md text-on-primary"
+                >
+                  Gabung GenQuPa
+                </button>
+              ) : null}
+            </div>
+          ) : null}
 
           {/* Kategori juz: Juz 30 atau Juz 1-29 */}
           <section aria-label="Pilihan juz" className="flex flex-col gap-gutter-md">
@@ -136,14 +180,25 @@ export function RangePage() {
               <button
                 type="button"
                 aria-pressed={category === 'juz_lain'}
-                onClick={() => setCategory('juz_lain')}
-                className={`press inline-flex min-h-12 items-center justify-center rounded-full px-gutter-md font-label text-label-lg ${
+                onClick={() => {
+                  if (isUmum) {
+                    setCtaModal('locked_feature');
+                    return;
+                  }
+                  setCategory('juz_lain');
+                }}
+                className={`press inline-flex min-h-12 items-center justify-center gap-1 rounded-full px-gutter-md font-label text-label-lg ${
                   category === 'juz_lain'
                     ? 'ink-border bg-primary text-on-primary'
                     : 'bg-mint-surface text-on-mint-surface'
                 }`}
               >
-                Juz 1-29
+                <span>Juz 1-29</span>
+                {isUmum ? (
+                  <span className="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">
+                    lock
+                  </span>
+                ) : null}
               </button>
             </div>
 
@@ -198,17 +253,33 @@ export function RangePage() {
             <div className="flex flex-wrap gap-gutter-sm">
               {portions.map((portion) => {
                 const active = activePortion === portion;
+                const lockedForUmum = isUmum && !UMUM_ALLOWED_PORTIONS.includes(portion);
                 return (
                   <button
                     key={portion}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => setActivePortion(portion)}
-                    className={`press ink-border inline-flex min-h-12 items-center justify-center rounded-full px-gutter-lg font-label text-label-lg ${
-                      active ? 'bg-primary text-on-primary' : 'bg-surface text-on-surface hover:bg-mint-surface'
+                    onClick={() => {
+                      if (lockedForUmum) {
+                        setCtaModal('locked_feature');
+                        return;
+                      }
+                      setActivePortion(portion);
+                    }}
+                    className={`press ink-border inline-flex min-h-12 items-center justify-center gap-1 rounded-full px-gutter-lg font-label text-label-lg ${
+                      active
+                        ? 'bg-primary text-on-primary'
+                        : lockedForUmum
+                          ? 'border-dashed bg-surface-subtle text-on-surface-variant'
+                          : 'bg-surface text-on-surface hover:bg-mint-surface'
                     }`}
                   >
-                    {PORTION_LABELS[portion]}
+                    <span>{PORTION_LABELS[portion]}</span>
+                    {lockedForUmum ? (
+                      <span className="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">
+                        lock
+                      </span>
+                    ) : null}
                   </button>
                 );
               })}
@@ -237,20 +308,29 @@ export function RangePage() {
             <div className="grid grid-cols-4 gap-gutter-sm" role="group" aria-label="Pilihan jumlah soal">
               {ALL_COUNTS.map((count) => {
                 const option = choices.options.find((o) => o.count === count);
-                const enabled = availability.enabled && option?.enabled === true;
+                const lockedForUmum = isUmum && count > UMUM_MAX_SESSION_QUESTIONS;
+                const enabled = availability.enabled && option?.enabled === true && !lockedForUmum;
                 const active = enabled && effectiveCount === count;
-                const reason = option?.reason ?? availability.reason;
+                const reason = lockedForUmum
+                  ? 'Khusus Santri GenQuPa'
+                  : (option?.reason ?? availability.reason);
                 return (
                   <button
                     key={count}
                     type="button"
-                    disabled={!enabled}
+                    disabled={!enabled && !lockedForUmum}
                     aria-pressed={active}
                     aria-label={enabled ? `${count} soal` : `${count} soal, nonaktif: ${reason ?? 'belum tersedia'}`}
                     title={enabled ? undefined : reason}
                     aria-describedby="count-note"
-                    onClick={() => setSelectedCount(count)}
-                    className={`press ink-border inline-flex min-h-12 items-center justify-center rounded-full font-label text-label-lg tabular-nums disabled:cursor-not-allowed ${
+                    onClick={() => {
+                      if (lockedForUmum) {
+                        setCtaModal('locked_feature');
+                        return;
+                      }
+                      setSelectedCount(count);
+                    }}
+                    className={`press ink-border inline-flex min-h-12 items-center justify-center gap-1 rounded-full font-label text-label-lg tabular-nums disabled:cursor-not-allowed ${
                       active
                         ? 'bg-primary text-on-primary'
                         : enabled
@@ -258,7 +338,12 @@ export function RangePage() {
                           : 'border-dashed bg-surface-subtle text-on-surface-variant'
                     }`}
                   >
-                    {count}
+                    <span>{count}</span>
+                    {lockedForUmum ? (
+                      <span className="material-symbols-outlined text-[14px] leading-none" aria-hidden="true">
+                        lock
+                      </span>
+                    ) : null}
                   </button>
                 );
               })}
@@ -316,6 +401,11 @@ export function RangePage() {
           )}
         </footer>
       </PageBody>
+      <GenqupaCtaModal
+        open={ctaModal !== null}
+        reason={ctaModal ?? 'locked_feature'}
+        onClose={() => setCtaModal(null)}
+      />
     </PageShell>
   );
 }

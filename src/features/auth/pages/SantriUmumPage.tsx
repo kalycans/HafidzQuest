@@ -14,8 +14,6 @@ import {
   listProfiles,
   validateUsername,
 } from '../../../services/db/repository';
-import { clearNonAnonymousSession } from '../../../services/supabase/auth';
-import { triggerSync } from '../../../services/sync';
 import type { Profile } from '../../../types/quiz';
 
 /** H-02 Santri Umum: persetujuan orang tua, buat username, atau lanjutkan profil di perangkat ini. */
@@ -73,10 +71,8 @@ export function SantriUmumPage() {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      await clearNonAnonymousSession();
       const created = await createUmumProfile(validation.value);
       activateProfile(created);
-      triggerSync();
       navigate('/beranda', { replace: true });
     } catch (error) {
       setSubmitError(
@@ -86,10 +82,8 @@ export function SantriUmumPage() {
     }
   };
 
-  const handleContinue = async (existing: Profile) => {
-    await clearNonAnonymousSession();
+  const handleContinue = (existing: Profile) => {
     activateProfile(existing);
-    triggerSync();
     navigate('/beranda');
   };
 
@@ -167,7 +161,7 @@ export function SantriUmumPage() {
                   <button
                     key={existing.id}
                     type="button"
-                    onClick={() => void handleContinue(existing)}
+                    onClick={() => handleContinue(existing)}
                     className="press ink-border ink-stack-shadow-sm flex min-h-12 w-full items-center gap-gutter-md rounded-full bg-surface py-gutter-sm pl-gutter-sm pr-gutter-md text-left hover:bg-mint-surface"
                   >
                     <span

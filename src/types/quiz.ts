@@ -136,6 +136,11 @@ export interface StoredBank {
   updatedAt: string;
 }
 
+export interface DailyQuotaUsage {
+  date: string;
+  questions: number;
+}
+
 export interface Profile {
   id: string;
   username: string;
@@ -149,23 +154,26 @@ export interface Profile {
   lastOptionCount?: number;
   lastChallenge?: boolean;
   lastPlayedAt?: string;
+  /** Identitas Santri GenQuPa dari Supabase (opsional untuk Santri Umum). */
+  studentId?: string;
+  nis?: string;
+  fullName?: string;
+  classId?: string;
+  className?: string;
+  /** Disimpan lokal di IndexedDB agar sesi offline dapat disinkronkan via RPC saat online. */
+  pin?: string;
+  /** Pelacakan kuota harian untuk Santri Umum. */
+  dailyQuotaUsed?: DailyQuotaUsage;
 }
 
-export type OutboxKind = 'upsert_umum_santri' | 'sync_session' | 'delete_umum_santri';
-
-export interface OutboxItem {
+export interface SyncQueueItem {
   id: string;
-  kind: OutboxKind;
   profileId: string;
-  profileType: 'umum' | 'genqupa';
-  sessionId?: string;
-  payload?: {
-    username: string;
-    consentAt: string;
-    createdAt: string;
-  };
-  createdAt: string;
-  attempts: number;
+  sessionId: string;
+  payload: Record<string, unknown>;
+  status: 'pending' | 'syncing' | 'synced' | 'failed';
+  retryCount: number;
   lastError?: string;
-  blockedReason?: 'inactive_account' | 'auth_mismatch' | 'validation';
+  createdAt: string;
+  syncedAt?: string;
 }

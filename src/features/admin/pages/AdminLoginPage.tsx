@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageShell } from '../../../app/PageShell';
@@ -5,90 +6,69 @@ import { Button, LinkButton } from '../../../components/Button';
 import { BrandMark } from '../../../components/Lantern';
 import { StackedCard } from '../../../components/StackedCard';
 import { Notice } from '../../../components/States';
-import { useOnlineStatus } from '../../../components/useOnlineStatus';
+import { isSupabaseConfigured } from '../../../services/supabase/client';
 import {
-  AuthServiceError,
-  getCurrentAdmin,
-  loginAdmin,
+  getCurrentStaffProfile,
+  sendStaffPasswordReset,
+  signInStaff,
 } from '../../../services/supabase/auth';
-import { isSupabaseConfigured } from '../../../services/supabase/config';
 
-function formatWaitDuration(seconds: number): string {
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  if (mins > 0 && secs > 0) return `${mins} menit ${secs} detik`;
-  if (mins > 0) return `${mins} menit`;
-  return `${secs} detik`;
-}
-
-/** H-09 Login Admin: autentikasi email + kata sandi melalui Edge Function auth-login. */
+/**
+ * H-09 Login Admin & Pembimbing.
+ * Mendukung Superadmin (superadmin@genqupa.com) dan Guru (<username>@guru.genqupa.com)
+ * melalui Supabase Auth, lalu mengarahkan ke dashboard sesuai role.
+ */
 export function AdminLoginPage() {
   const navigate = useNavigate();
-  const online = useOnlineStatus();
-  const configured = isSupabaseConfigured();
-
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [remainingAttempts, setRemainingAttempts] = useState<number | undefined>(undefined);
-  const [lockoutSeconds, setLockoutSeconds] = useState(0);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [resetMessage, setResetMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!configured) return;
+    if (!isSupabaseConfigured) return;
     let cancelled = false;
-    void getCurrentAdmin().then((admin) => {
-      if (!cancelled && admin) {
-        navigate('/admin/dashboard', { replace: true });
-      }
+    void getCurrentStaffProfile().then((staff) => {
+      if (cancelled || !staff) return;
+      navigate(staff.role === 'superadmin' ? '/admin/superadmin' : '/admin/guru', {
+        replace: true,
+      });
     });
     return () => {
       cancelled = true;
     };
-  }, [configured, navigate]);
-
-  useEffect(() => {
-    if (lockoutSeconds <= 0) return;
-    const timer = window.setInterval(() => {
-      setLockoutSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [lockoutSeconds]);
+  }, [navigate]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!configured || submitting || lockoutSeconds > 0) return;
-
-    if (!online) {
-      setErrorMessage('Tidak ada koneksi internet. Sambungkan perangkat untuk masuk.');
-      setRemainingAttempts(undefined);
-      return;
-    }
-
+    if (!isSupabaseConfigured || submitting) return;
     setSubmitting(true);
-    setErrorMessage(null);
-    setRemainingAttempts(undefined);
-
+    setErrorMsg(null);
+    setResetMessage(null);
     try {
-      await loginAdmin(email, password);
-      navigate('/admin/dashboard', { replace: true });
-    } catch (error) {
-      if (error instanceof AuthServiceError) {
-        if (error.code === 'rate_limited') {
-          setLockoutSeconds(error.retryAfterSeconds ?? 300);
-        }
-        setErrorMessage(error.message);
-        setRemainingAttempts(error.remainingAttempts);
-      } else {
-        setErrorMessage('Gagal masuk saat ini. Coba beberapa saat lagi.');
-      }
-    } finally {
+      const profile = await signInStaff(email, password);
+      navigate(profile.role === 'superadmin' ? '/admin/superadmin' : '/admin/guru', {
+        replace: true,
+      });
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Gagal masuk ke akun pembimbing.');
       setSubmitting(false);
     }
   };
 
-  const canSubmit = configured && online && !submitting && lockoutSeconds === 0;
+  const handleResetPassword = async () => {
+    if (!isSupabaseConfigured) return;
+    setErrorMsg(null);
+    setResetMessage(null);
+    try {
+      await sendStaffPasswordReset(email);
+      setResetMessage('Tautan reset kata sandi telah dikirim ke email tersebut.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Gagal mengirim email reset.');
+    }
+  };
 
   return (
     <PageShell className="justify-center">
@@ -110,16 +90,14 @@ export function AdminLoginPage() {
             offset="primary"
             className="flex flex-col gap-gutter-xl bg-surface p-gutter-xl min-[400px]:p-section"
           >
-            <form
-              aria-describedby={!configured ? 'admin-pending' : undefined}
-              onSubmit={(event) => void handleSubmit(event)}
-              noValidate
-              className="flex flex-col gap-gutter-xl"
-            >
+            <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-xl">
               <div className="flex flex-col gap-gutter-xs">
-                <h1 className="font-headline text-headline-lg text-on-surface">Login Admin</h1>
+                <h1 className="font-headline text-headline-lg text-on-surface">
+                  Login Admin &amp; Guru
+                </h1>
                 <p className="font-body text-body-md text-on-surface-variant">
-                  Masuk untuk memantau progres muraja'ah dan mengelola akun santri Genqupa.
+                  Masuk sebagai Superadmin atau Guru untuk memantau progres dan mengelola santri
+                  GenQuPa.
                 </p>
               </div>
 
@@ -139,25 +117,33 @@ export function AdminLoginPage() {
                     type="email"
                     name="email"
                     value={email}
-                    onChange={(event) => {
-                      setEmail(event.target.value);
-                      if (errorMessage) setErrorMessage(null);
-                    }}
-                    placeholder="admin@contoh.id"
+                    onChange={(event) => setEmail(event.target.value)}
+                    placeholder="nama@guru.genqupa.com"
                     autoComplete="email"
-                    disabled={!configured || submitting}
+                    disabled={!isSupabaseConfigured || submitting}
                     className="ink-border min-h-12 w-full rounded-field bg-surface py-gutter-md pl-12 pr-gutter-lg font-body text-body-lg text-on-surface placeholder:text-on-surface-variant disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:text-on-surface-variant"
                   />
                 </div>
               </div>
 
               <div className="flex flex-col gap-gutter-xs">
-                <label
-                  htmlFor="admin-password"
-                  className="font-label text-label-md text-on-surface"
-                >
-                  Kata sandi
-                </label>
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="admin-password"
+                    className="font-label text-label-md text-on-surface"
+                  >
+                    Kata sandi
+                  </label>
+                  {isSupabaseConfigured ? (
+                    <button
+                      type="button"
+                      onClick={handleResetPassword}
+                      className="font-label text-label-md text-on-surface-variant underline underline-offset-4 hover:text-on-surface"
+                    >
+                      Lupa kata sandi?
+                    </button>
+                  ) : null}
+                </div>
                 <div className="relative flex items-center">
                   <span
                     className="material-symbols-outlined pointer-events-none absolute left-4 text-[22px] leading-none text-on-surface-variant"
@@ -170,83 +156,65 @@ export function AdminLoginPage() {
                     type={showPassword ? 'text' : 'password'}
                     name="password"
                     value={password}
-                    onChange={(event) => {
-                      setPassword(event.target.value);
-                      if (errorMessage) setErrorMessage(null);
-                    }}
+                    onChange={(event) => setPassword(event.target.value)}
                     placeholder="Masukkan kata sandi"
                     autoComplete="current-password"
-                    disabled={!configured || submitting}
-                    className="ink-border min-h-12 w-full rounded-field bg-surface py-gutter-md pl-12 pr-12 font-body text-body-lg text-on-surface placeholder:text-on-surface-variant disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:text-on-surface-variant"
+                    disabled={!isSupabaseConfigured || submitting}
+                    className="ink-border min-h-12 w-full rounded-field bg-surface py-gutter-md pl-12 pr-10 font-body text-body-lg text-on-surface placeholder:text-on-surface-variant disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:text-on-surface-variant"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    disabled={!configured || submitting}
-                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                    className="absolute right-1 inline-flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface disabled:opacity-40"
+                    disabled={!isSupabaseConfigured || submitting}
+                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                    className="absolute right-3 inline-flex h-8 w-8 items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <span className="material-symbols-outlined text-[22px] leading-none" aria-hidden="true">
-                      {showPassword ? 'visibility_off' : 'visibility'}
-                    </span>
+                    {showPassword ? (
+                      <EyeOff className="h-5 w-5" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-5 w-5" aria-hidden="true" />
+                    )}
                   </button>
                 </div>
-                <p className="font-body text-body-md text-on-surface-variant">
-                  Lupa kata sandi? Atur ulang melalui dashboard Supabase.
-                </p>
               </div>
 
-              {errorMessage || lockoutSeconds > 0 ? (
-                <div
+              {errorMsg ? (
+                <p
                   role="alert"
-                  className="ink-error-border flex items-start gap-gutter-sm rounded-field bg-pink-surface px-gutter-md py-gutter-sm"
+                  className="ink-border rounded-card bg-yellow-surface px-gutter-md py-gutter-sm font-body text-body-md text-error"
                 >
-                  <span
-                    className="material-symbols-outlined shrink-0 text-[20px] leading-none text-error"
-                    aria-hidden="true"
-                  >
-                    error
-                  </span>
-                  <div className="flex min-w-0 flex-col gap-gutter-xs font-body text-body-md text-error">
-                    <p>
-                      {lockoutSeconds > 0
-                        ? `Terlalu banyak percobaan gagal. Coba lagi dalam ${formatWaitDuration(lockoutSeconds)}.`
-                        : errorMessage}
-                    </p>
-                    {lockoutSeconds === 0 &&
-                    typeof remainingAttempts === 'number' &&
-                    remainingAttempts > 0 ? (
-                      <p className="text-on-surface-variant">
-                        Sisa percobaan: {remainingAttempts} kali.
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
+                  {errorMsg}
+                </p>
               ) : null}
 
-              <Button type="submit" disabled={!canSubmit} icon="login">
-                {submitting
-                  ? 'Memeriksa...'
-                  : lockoutSeconds > 0
-                    ? `Tunggu ${formatWaitDuration(lockoutSeconds)}`
-                    : 'Masuk'}
+              {resetMessage ? (
+                <p
+                  role="status"
+                  className="ink-border rounded-card bg-mint-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-mint-surface"
+                >
+                  {resetMessage}
+                </p>
+              ) : null}
+
+              <Button
+                type="submit"
+                disabled={!isSupabaseConfigured || submitting || !email.trim() || !password}
+                icon="login"
+              >
+                {submitting ? 'Memeriksa...' : 'Masuk'}
               </Button>
             </form>
           </StackedCard>
 
-          {!configured ? (
+          {!isSupabaseConfigured ? (
             <div id="admin-pending">
-              <Notice icon="cloud_off" title="Login admin belum tersambung" tone="yellow">
+              <Notice icon="cloud_off" title="Belum tersambung ke Supabase" tone="yellow">
                 <p>
-                  Panel admin memerlukan konfigurasi proyek Supabase di berkas lingkungan (.env)
-                  yang belum diisi.
+                  Panel admin memerlukan konfigurasi Supabase pada environment aplikasi agar email
+                  dan kata sandi dapat diverifikasi.
                 </p>
               </Notice>
             </div>
-          ) : !online ? (
-            <Notice icon="wifi_off" title="Perangkat sedang offline" tone="yellow">
-              <p>Sambungkan perangkat ke internet untuk masuk ke Panel Admin.</p>
-            </Notice>
           ) : null}
 
           <LinkButton to="/" variant="secondary" icon="arrow_back">

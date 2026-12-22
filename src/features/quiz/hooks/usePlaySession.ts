@@ -2,14 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { Profile, QuizSession } from '../../../types/quiz';
 import { useProfile } from '../../../components/ProfileContext';
-import { makeUuid } from '../../../lib/id';
 import {
-  finishSessionAndQueueSync,
   getSession,
   saveSession,
+  withUmumQuotaIncrement,
 } from '../../../services/db/repository';
+import { queueAndSyncStudentSession } from '../../../services/supabase/studentRpc';
 import { isQuranLoadError } from '../../../services/quran';
-import { triggerSync } from '../../../services/sync';
 import { recordActiveDate, toLocalDateString } from '../logic/lantern';
 import { advanceSession, answerQuestion, isCurrentAnswered } from '../logic/session';
 import { QuizStartError, parseStartSpec, startSession } from './sessionActions';
@@ -108,7 +107,7 @@ async function runPlayLoad(input: {
  * dari IndexedDB (/main/:id), menyimpan jawaban segera, dan melanjutkan soal.
  */
 export function usePlaySession(sessionId: string) {
-  const { profile, ready, activateProfile } = useProfile();
+  const { profile, ready, activateProfile, persistProfile } = useProfile();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -171,12 +170,8 @@ export function usePlaySession(sessionId: string) {
     (optionKey: string) => {
       if (!session || session.status === 'finished' || isCurrentAnswered(session)) return;
       setActionError(null);
-      const answered = answerQuestion(session, optionKey, new Date().toISOString());
-      if (answered === session) return;
-      const answers = answered.answers.map((item, idx) =>
-        idx === answered.answers.length - 1 && !item.id ? { ...item, id: makeUuid() } : item,
-      );
-      const next: QuizSession = { ...answered, answers };
+      const next = answerQuestion(session, optionKey, new Date().toISOString());
+      if (next === session) return;
       // Umpan balik langsung (< 200 ms); penyimpanan berjalan di latar.
       setSession(next);
       void saveSession(next).catch(() => {
@@ -197,30 +192,34 @@ export function usePlaySession(sessionId: string) {
       const next = advanceSession(session, nowIso, toLocalDateString(now));
       if (next === session) return;
       const finished = next.status === 'finished';
-      if (finished) {
+      let nextProfile: Profile = profile;
+      if (finished && session.status !== 'finished') {
         const localDate = next.localDate ?? toLocalDateString(now);
-        const nextProfile: Profile =
-          session.status !== 'finished'
-            ? {
-                ...profile,
-                activeDates: recordActiveDate(profile.activeDates, localDate),
-                lastPlayedAt: nowIso,
-              }
-            : profile;
-        await finishSessionAndQueueSync(next, nextProfile);
-        activateProfile(nextProfile);
-        triggerSync();
+        nextProfile = {
+          ...profile,
+          activeDates: recordActiveDate(profile.activeDates, localDate),
+          lastPlayedAt: nowIso,
+        };
+        if (nextProfile.type === 'umum') {
+          nextProfile = withUmumQuotaIncrement(nextProfile, localDate, next.answers.length);
+        }
+      }
+      await saveSession(next);
+      if (finished) {
+        await persistProfile(nextProfile);
+        if (nextProfile.type === 'genqupa') {
+          void queueAndSyncStudentSession(nextProfile.id, next);
+        }
         navigate(`/hasil/${next.id}`, { replace: true });
         return;
       }
-      await saveSession(next);
       setSession(next);
     } catch {
       setActionError('Gagal menyimpan jawaban. Periksa penyimpanan perangkat lalu coba tekan Lanjut sekali lagi.');
     } finally {
       setAdvancing(false);
     }
-  }, [session, profile, advancing, activateProfile, navigate]);
+  }, [session, profile, advancing, persistProfile, navigate]);
 
   return {
     session,

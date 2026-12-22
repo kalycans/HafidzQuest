@@ -1,24 +1,27 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { getSupabaseConfig } from './config';
 
-let cachedClient: SupabaseClient | null = null;
-let cachedKey: string | null = null;
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim() ?? '';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() ?? '';
 
-/** Mengembalikan instance Supabase client, atau null bila .env belum dikonfigurasi. */
-export function getSupabaseClient(): SupabaseClient | null {
-  const cfg = getSupabaseConfig();
-  if (!cfg) return null;
-  const cacheId = `${cfg.url}|${cfg.anonKey}`;
-  if (cachedClient && cachedKey === cacheId) {
-    return cachedClient;
+/**
+ * Bernilai true apabila VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY
+ * (mendukung format sb_publishable_... maupun anon key standar) sudah diisi.
+ */
+export const isSupabaseConfigured: boolean = Boolean(supabaseUrl && supabaseAnonKey);
+
+export const supabase: SupabaseClient | null = isSupabaseConfigured
+  ? createClient(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    })
+  : null;
+
+export function requireSupabase(): SupabaseClient {
+  if (!supabase) {
+    throw new Error('Supabase belum dikonfigurasi pada environment aplikasi.');
   }
-  cachedClient = createClient(cfg.url, cfg.anonKey, {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: false,
-    },
-  });
-  cachedKey = cacheId;
-  return cachedClient;
+  return supabase;
 }
