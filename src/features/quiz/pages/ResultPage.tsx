@@ -10,6 +10,7 @@ import { useProfile } from '../../../components/ProfileContext';
 import { StackedCard } from '../../../components/StackedCard';
 import { ErrorState, LoadingState } from '../../../components/States';
 import { useAudioPlayer } from '../../../components/useAudioPlayer';
+import { useOnlineStatus } from '../../../components/useOnlineStatus';
 import {
   formatDateId,
   getStudentDisplayName,
@@ -191,6 +192,7 @@ function repeatContentOf(question: Question): RepeatContent {
 function ResultScreen({ session, studentName, replaying, replayError, onReplay }: ResultScreenProps) {
   const summary = useMemo(() => summarizeSession(session), [session]);
   const audio = useAudioPlayer();
+  const online = useOnlineStatus();
 
   return (
     <PageShell>
@@ -226,6 +228,14 @@ function ResultScreen({ session, studentName, replaying, replayError, onReplay }
               <p className="font-body text-body-md text-on-surface-variant">
                 Akurasi {summary.accuracyPercent}% · {formatDateId(session.finishedAt)}
               </p>
+              <span className="ink-border mt-1 inline-flex items-center gap-1.5 rounded-full bg-mint-surface px-gutter-md py-0.5 font-label text-label-md text-on-mint-surface">
+                <AppIcon name={online ? 'check_circle' : 'cloud_off'} className="h-4 w-4" />
+                <span>
+                  {online
+                    ? 'Tersimpan & tersinkron'
+                    : 'Tersimpan offline (akan sinkron otomatis saat online)'}
+                </span>
+              </span>
             </div>
           </StackedCard>
         </section>

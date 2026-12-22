@@ -67,7 +67,7 @@ RETURNS TABLE (
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_identifier TEXT := trim(COALESCE(p_identifier, ''));
@@ -172,7 +172,7 @@ CREATE OR REPLACE FUNCTION public.submit_student_session_result(
 RETURNS UUID
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_student_id UUID;

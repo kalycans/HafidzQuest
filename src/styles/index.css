@@ -2,30 +2,30 @@
 @import "./qpc-v2.css";
 
 @theme {
-  /* Palet: docs/design.md + docs/stitch (satu warna dasar per permukaan, tanpa gradien). */
-  --color-primary: #4db3ac;
-  --color-on-primary: #1f1f29;
+  /* Palet ramah anak: tosca, kuning hangat, cream, dan netral (tanpa pink/ungu). */
+  --color-primary: #2da89f;
+  --color-on-primary: #142224;
   --color-highlight: #ffd93d;
   --color-on-highlight: #1f1f29;
-  --color-accent: #f4918f;
+  --color-accent: #f59e0b;
   --color-on-accent: #1f1f29;
-  --color-mint-surface: #e3f4f2;
-  --color-on-mint-surface: #1f1f29;
-  --color-pink-surface: #fde7e7;
-  --color-on-pink-surface: #1f1f29;
-  --color-yellow-surface: #fff0c5;
+  --color-mint-surface: #e3f6f4;
+  --color-on-mint-surface: #142224;
+  --color-pink-surface: #fee2e2;
+  --color-on-pink-surface: #7f1d1d;
+  --color-yellow-surface: #fff7dc;
   --color-on-yellow-surface: #1f1f29;
-  --color-surface: #ffffff; /* antislop-ok: putih kanvas #FFFFFF ditetapkan docs/design.md */
-  --color-surface-subtle: #f2effd;
+  --color-surface: #fffdf9;
+  --color-surface-subtle: #f5f3ee;
   --color-on-surface: #1f1f29;
-  --color-on-surface-variant: #464651;
+  --color-on-surface-variant: #4b5563;
   --color-ink: #1f1f29;
   --color-outline: #1f1f29;
-  --color-outline-muted: #c7c5d3;
-  --color-success: #006a65;
-  --color-on-success: #ffffff; /* antislop-ok: teks putih di atas success #006A65, docs/design.md */
-  --color-error: #ba1a1a;
-  --color-on-error: #ffffff; /* antislop-ok: teks putih di atas error #BA1A1A, docs/design.md */
+  --color-outline-muted: #d6d3cb;
+  --color-success: #047857;
+  --color-on-success: #ffffff;
+  --color-error: #dc2626;
+  --color-on-error: #ffffff;
 
   --font-display: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   --font-headline: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;

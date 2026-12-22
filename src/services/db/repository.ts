@@ -242,6 +242,16 @@ export async function saveVoiceSubmission(
     createdAt: now.toISOString(),
   };
   await db.voiceSubmissions.put(item);
+
+  // Jaga ukuran IndexedDB: pertahankan maksimal 30 rekaman terbaru & hapus yang sudah checked.
+  const all = await db.voiceSubmissions.orderBy('createdAt').toArray();
+  const checkedIds = all.filter((v) => v.status === 'checked').map((v) => v.id);
+  const overflow = all.length > 30 ? all.slice(0, all.length - 30).map((v) => v.id) : [];
+  const toDelete = Array.from(new Set([...checkedIds, ...overflow])).filter((id) => id !== item.id);
+  if (toDelete.length > 0) {
+    await db.voiceSubmissions.bulkDelete(toDelete);
+  }
+
   return item;
 }
 

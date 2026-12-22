@@ -109,7 +109,10 @@ export function GenqupaLoginPage() {
                     value={identifier}
                     onChange={(event) => setIdentifier(event.target.value)}
                     placeholder="Contoh: 00099 atau Fathan"
-                    autoComplete="username"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    data-lpignore="true"
                     disabled={!isSupabaseConfigured || submitting}
                     className="ink-border min-h-12 w-full rounded-field bg-surface py-gutter-md pl-12 pr-gutter-lg font-body text-body-lg text-on-surface placeholder:text-on-surface-variant disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:text-on-surface-variant"
                   />
@@ -137,7 +140,8 @@ export function GenqupaLoginPage() {
                     value={pin}
                     onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="Masukkan 6 digit PIN"
-                    autoComplete="current-password"
+                    autoComplete="one-time-code"
+                    data-lpignore="true"
                     disabled={!isSupabaseConfigured || submitting}
                     className="ink-border min-h-12 w-full rounded-field bg-surface py-gutter-md pl-12 pr-10 font-mono text-body-lg tracking-widest text-on-surface placeholder:font-body placeholder:tracking-normal placeholder:text-on-surface-variant disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:text-on-surface-variant"
                   />
