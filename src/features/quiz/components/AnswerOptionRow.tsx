@@ -1,3 +1,4 @@
+import { AyahText } from '../../../components/AyahText';
 import type { Option } from '../../../types/quiz';
 
 interface AnswerOptionRowProps {
@@ -17,9 +18,12 @@ interface AnswerOptionRowProps {
 function OptionText({ option }: { option: Option }) {
   if (option.kind === 'ayah') {
     return (
-      <span dir="rtl" lang="ar" className="ayah flex-1 text-right">
-        {option.text}
-      </span>
+      <AyahText
+        as="span"
+        arab={option.text}
+        glyph={option.glyph}
+        className="ayah flex-1 text-right"
+      />
     );
   }
   return <span className="flex-1 text-right font-title text-title-md text-on-surface">{option.text}</span>;

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PageBody, PageShell } from '../../../app/PageShell';
+import { AyahText } from '../../../components/AyahText';
 import { BottomNav } from '../../../components/BottomNav';
 import { LinkButton, Button } from '../../../components/Button';
 import { GenqupaCtaModal } from '../../../components/GenqupaCtaModal';
@@ -257,14 +258,12 @@ function ContinueSessionCard({ session }: { session: QuizSession }) {
         {question ? (
           <div className="ink-border flex flex-col items-center gap-gutter-sm rounded-card bg-surface p-gutter-lg text-center">
             {question.prompt.map((ayah, index) => (
-              <p
+              <AyahText
                 key={`${ayah.s}:${ayah.a}:${index}`}
-                dir="rtl"
-                lang="ar"
+                arab={ayah.arab}
+                glyph={ayah.glyph}
                 className="ayah w-full break-words text-center"
-              >
-                {ayah.arab}
-              </p>
+              />
             ))}
           </div>
         ) : null}

@@ -40,7 +40,7 @@ Bangun satu layar sampai utuh, jangan menyebar ke lima halaman setengah jadi. Ha
 
 ## 3. Arah visual
 
-Kontrak visual proyek ada di `docs/design.md` dan itu yang menang: latar putih, garis tepi tinta tipis, kartu bertumpuk yang sedikit miring, aksen teal, kuning, dan koral, huruf Nunito Sans untuk antarmuka dan KFGQPC Uthmanic Hafs untuk ayat. Jangan membuat arah tandingan.
+Kontrak visual proyek ada di `docs/design.md` dan itu yang menang: latar putih, garis tepi tinta tipis, kartu bertumpuk yang sedikit miring, aksen teal, kuning, dan koral, huruf Nunito Sans untuk antarmuka dan QPC V2 Font (KFGQPC) untuk ayat. Jangan membuat arah tandingan.
 
 - Warna, radius, garis, dan tipografi diambil dari tabel `docs/design.md`. Kalau sebuah nilai belum ada di sana, tambahkan ke `docs/design.md` dulu, baru dipakai.
 - Yang membuat tampilan ini khas: kartu bertumpuk, pengait antarkartu, kemiringan 1 derajat pada kartu mode, dan penanda huruf di kanan pada pilihan jawaban. Jangan menghaluskan semuanya menjadi kartu datar yang seragam.

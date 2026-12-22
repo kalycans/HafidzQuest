@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PageShell } from '../../../app/PageShell';
 import { Button, LinkButton } from '../../../components/Button';
+import { AyahText } from '../../../components/AyahText';
 import { BrandMark, QuestPathIllustration } from '../../../components/Lantern';
 import { useProfile } from '../../../components/ProfileContext';
 import { getOrCreateGuestProfile } from '../../../services/db/repository';
@@ -64,9 +65,11 @@ export function LandingPage() {
               <QuestPathIllustration />
               {preview ? (
                 <div className="ink-border flex w-full flex-col items-center gap-gutter-xs rounded-card bg-surface px-gutter-md py-gutter-sm">
-                  <p dir="rtl" lang="ar" className="ayah w-full break-words text-center">
-                    {preview.arab}
-                  </p>
+                  <AyahText
+                    arab={preview.arab}
+                    glyph={preview.glyph}
+                    className="ayah w-full break-words text-center"
+                  />
                   <span className="font-label text-label-md text-on-surface-variant">
                     QS. {meta?.name ?? `Surat ${HERO_AYAH.s}`}: {HERO_AYAH.a}
                   </span>

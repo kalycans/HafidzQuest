@@ -4,14 +4,15 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // Konfigurasi PWA: kerangka aplikasi di-precache; berkas data surah, bundel Juz 30,
-// dan audio memakai runtime cache agar bisa diputar ulang tanpa internet setelah terunduh.
+// font QPC V2 per halaman, dan audio memakai runtime cache agar bisa diputar ulang
+// tanpa internet setelah terunduh.
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png', 'fonts/UthmanicHafs1Ver18.woff2'],
+      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
         name: "HafidzQuest: Kuis Muraja'ah",
         short_name: 'HafidzQuest',
@@ -48,16 +49,25 @@ export default defineConfig({
             urlPattern: ({ url }) => url.pathname.startsWith('/data/'),
             handler: 'CacheFirst',
             options: {
-              cacheName: 'hq-surah-v1',
+              cacheName: 'hq-surah-v2',
               expiration: { maxEntries: 130, maxAgeSeconds: 60 * 60 * 24 * 180 },
               cacheableResponse: { statuses: [200] },
             },
           },
           {
-            urlPattern: ({ url }) => url.hostname === 'cdn.equran.id',
+            urlPattern: ({ url }) => url.hostname === 'verses.quran.foundation',
             handler: 'CacheFirst',
             options: {
-              cacheName: 'hq-audio-v1',
+              cacheName: 'hq-qpc-v2-v1',
+              expiration: { maxEntries: 604, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            urlPattern: ({ url }) => url.hostname === 'everyayah.com',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'hq-audio-tunaiji-v1',
               expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 60 },
               cacheableResponse: { statuses: [200] },
               rangeRequests: true,

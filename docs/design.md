@@ -38,7 +38,7 @@ Teks selalu `ink`, termasuk di atas teal, supaya kontras cukup. Benar dan salah 
 
 ### Typography
 
-Antarmuka: **Nunito Sans**. Ayat: **Uthmanic Hafs (KFGQPC)**, arah kanan ke kiri.
+Antarmuka: **Nunito Sans**. Ayat: **QPC V2 Font (KFGQPC)** per halaman mushaf, arah kanan ke kiri.
 
 | Gaya | Ukuran / tinggi baris | Bobot |
 | --- | --- | --- |

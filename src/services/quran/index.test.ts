@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RangeSelection } from '../../types/quiz';
-import type { SurahText } from '../../types/quran';
+import type { QuranIndex, SurahText } from '../../types/quran';
 
 // Memuat data nyata hasil scripts/fetch-quran.mjs; tidak ada teks ayat yang diketik di tes (NFR-13).
 
@@ -142,5 +142,44 @@ describe('bundel Juz 30', () => {
     const surah = await quran.getSurahText(1);
     expect(surah.nomor).toBe(1);
     expect(calls).toEqual(['/data/surah/001.json']);
+  });
+});
+
+describe('qari dan font QPC V2', () => {
+  it('indeks mencatat Khalifah Al Tunaiji dan QPC V2 Font', () => {
+    const index = readJson<QuranIndex>('src', 'data', 'quran-index.json');
+    expect(index.qariName).toBe('Khalifah Al Tunaiji');
+    expect(index.qari).toBe('khalefa-al-tunaiji');
+    expect(index.audioSource).toBe('everyayah.com');
+    expect(index.fontName).toBe('QPC V2 Font');
+    expect(index.totalAyahs).toBe(6236);
+  });
+
+  it('semua ayat memakai audio Khalifah Al Tunaiji dan glyph QPC V2 yang valid', () => {
+    const pad3 = (n: number) => String(n).padStart(3, '0');
+    let total = 0;
+    for (let s = 1; s <= 114; s++) {
+      const surah = readJson<SurahText>(
+        'public',
+        'data',
+        'surah',
+        `${pad3(s)}.json`,
+      );
+      for (const ayah of surah.ayat) {
+        total++;
+        expect(ayah.audio).toBe(
+          `https://everyayah.com/data/khalefa_al_tunaiji_64kbps/${pad3(s)}${pad3(ayah.n)}.mp3`,
+        );
+        expect(Array.isArray(ayah.glyph)).toBe(true);
+        expect(ayah.glyph.length).toBeGreaterThan(0);
+        for (const run of ayah.glyph) {
+          expect(Number.isInteger(run.p)).toBe(true);
+          expect(run.p).toBeGreaterThanOrEqual(1);
+          expect(run.p).toBeLessThanOrEqual(604);
+          expect(run.t.length).toBeGreaterThan(0);
+        }
+      }
+    }
+    expect(total).toBe(6236);
   });
 });

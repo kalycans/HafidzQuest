@@ -12,7 +12,12 @@ Teks ayat harus identik dengan sumber (NFR-13). Jangan mengetik, melengkapi, ata
 - `GET https://equran.id/api/v2/surat`
 - `GET https://equran.id/api/v2/surat/{nomor}`
 
-Bentuk respons: `{ code, message, data: { nomor, namaLatin, jumlahAyat, audioFull, ayat: [ { nomorAyat, teksArab, teksLatin, teksIndonesia, audio: { "05": url } } ] } }`. Qari default `05`.
+Bentuk respons: `{ code, message, data: { nomor, namaLatin, jumlahAyat, audioFull, ayat: [ { nomorAyat, teksArab, teksLatin, teksIndonesia, audio: { "05": url } } ] } }`. Teks & terjemahan memakai EQuran.id; audio ayat aplikasi ini memakai **Khalifah Al Tunaiji** dari EveryAyah (`https://everyayah.com/data/khalefa_al_tunaiji_64kbps/{SSS}{AAA}.mp3`), bukan qari bawaan EQuran.id.
+
+## Glyph dan font: Quran.com + Quran Foundation
+- `GET https://api.quran.com/api/v4/verses/by_chapter/{nomor}?words=true&word_fields=code_v2&fields=text_qpc_hafs&per_page=300`
+- Kode `code_v2` adalah glyph QPC V2 per kata (bukan Unicode tampilan) dengan `page_number` 1-604.
+- Font QPC V2: `https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p{page}.woff2`, satu keluarga font per halaman (`"QPC V2 p{page}"`). Tampilkan lewat `AyahText` agar teks Arab asli tetap menjadi label pembaca layar.
 
 ## Cadangan dan metadata: Al Quran Cloud
 `GET https://api.alquran.cloud/v1/juz/{n}/quran-uthmani`. Tiap ayat membawa `numberInSurah`, `surah.number`, `juz`, `hizbQuarter`. Periksa respons nyata sebelum menulis parser.
@@ -30,4 +35,4 @@ Sebagian edisi menempelkan basmalah pada ayat pertama surat. Cek kedua penyedia 
 Jangan mencampur teks dua penyedia dalam satu bank soal, karena ejaannya bisa berbeda. Simpan nama penyedia di cache.
 
 ## Tampilan
-`dir="rtl"`, `lang="ar"`, minimal 28 px, jarak baris longgar. Pastikan font cocok dengan teks penyedia (periksa tanda waqaf dan harakat), lalu minta guru tahfidz memeriksa sebelum rilis.
+`dir="rtl"`, `lang="ar"`, minimal 28 px, jarak baris longgar. Teks ayat memakai glyph QPC V2 Font per halaman mushaf; data glyph berasal dari API, bukan diketik. Pastikan font cocok dengan kode glyph (periksa tanda waqaf dan harakat), lalu minta guru tahfidz memeriksa sebelum rilis.

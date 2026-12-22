@@ -1,4 +1,4 @@
-import type { AyahRef } from './quran';
+import type { AyahRef, GlyphRun } from './quran';
 
 // Tipe bersama untuk kuis. Mengacu docs/03-prd.md dan docs/07-database-design.md.
 
@@ -22,6 +22,8 @@ export interface Option {
   a?: number;
   /** Teks Arab ayat (dari API) atau nama surat. */
   text: string;
+  /** Kode glyph QPC V2 untuk opsi ayat. */
+  glyph?: GlyphRun[];
   /** Audio ayat; tidak ada untuk opsi nama surat. */
   audio?: string;
 }
@@ -30,6 +32,7 @@ export interface PromptAyah {
   s: number;
   a: number;
   arab: string;
+  glyph?: GlyphRun[];
   audio: string;
 }
 
@@ -59,6 +62,8 @@ export interface Question {
 }
 
 export interface SessionAnswer {
+  /** UUID jawaban yang dibuat di perangkat untuk sinkronisasi idempoten. */
+  id?: string;
   questionKey: string;
   selectedKey: string;
   isCorrect: boolean;
@@ -81,6 +86,8 @@ export interface QuizSession {
   finishedAt?: string;
   /** Tanggal perangkat saat sesi selesai (BR-10). */
   localDate?: string;
+  /** Waktu saat sesi dikonfirmasi tersimpan di server. */
+  syncedAt?: string;
 }
 
 export interface WrongItem {
