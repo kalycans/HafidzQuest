@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Akun — HafidzQuest Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4DB3AC',
+        'on-primary': '#1F1F29',
+        'highlight': '#FFD93D',
+        'on-highlight': '#1F1F29',
+        'accent': '#F4918F',
+        'on-accent': '#1F1F29',
+        'mint-surface': '#E3F4F2',
+        'on-mint-surface': '#1F1F29',
+        'pink-surface': '#FDE7E7',
+        'on-pink-surface': '#1F1F29',
+        'yellow-surface': '#FFF0C5',
+        'on-yellow-surface': '#1F1F29',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F2EFFD',
+        'on-surface': '#1F1F29',
+        'on-surface-variant': '#464651',
+        'outline': '#1F1F29',
+        'outline-muted': '#C7C5D3',
+        'success': '#006A65',
+        'on-success': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Nunito Sans"', 'sans-serif'],
+        'headline': ['"Nunito Sans"', 'sans-serif'],
+        'title': ['"Nunito Sans"', 'sans-serif'],
+        'body': ['"Nunito Sans"', 'sans-serif'],
+        'label': ['"Nunito Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '800' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+  <style>
+    .ink-border { border: 1.5px solid #1F1F29; }
+    .ink-border-r { border-right: 1.5px solid #1F1F29; }
+    .ink-border-b { border-bottom: 1.5px solid #1F1F29; }
+    .ink-stack-shadow { box-shadow: 4px 4px 0px #1F1F29; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Teal Sidebar (Shared Shell) -->
+    <aside class="min-h-[1024px] w-64 shrink-0 bg-primary text-on-primary ink-border-r p-gutter-xl flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-section">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-full bg-yellow-surface ink-border inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-on-surface" aria-hidden="true">lightbulb</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-primary">HafidzQuest</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary">Panel Admin</span>
+          </div>
+        </div>
+
+        <nav aria-label="Menu admin" class="flex flex-col gap-gutter-sm">
+          <a href="../admin-progres-santri/ProgresSantri.html" class="min-h-12 px-gutter-lg rounded-full bg-primary text-on-primary hover:bg-mint-surface font-label text-label-lg inline-flex items-center gap-gutter-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+            <span class="material-symbols-outlined text-on-primary" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="label-lg">Progres santri</span>
+          </a>
+          <a href="../admin-kelola-akun/KelolaAkun.html" aria-current="page" class="min-h-12 px-gutter-lg rounded-full bg-surface text-on-surface ink-border font-label text-label-lg inline-flex items-center gap-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+            <span class="material-symbols-outlined text-on-surface" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg">Kelola akun</span>
+          </a>
+        </nav>
+      </div>
+
+      <a href="../admin-login/LoginAdmin.html" class="min-h-12 px-gutter-lg rounded-full bg-mint-surface text-on-mint-surface ink-border font-label text-label-lg inline-flex items-center gap-gutter-md hover:bg-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+        <span class="material-symbols-outlined text-on-mint-surface" aria-hidden="true">logout</span>
+        <span data-design-text-token="label-lg">Keluar</span>
+      </a>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-section flex flex-col gap-gutter-xl max-w-6xl">
+      <!-- Top Header with "Tambah santri" -->
+      <header class="flex items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Kelola Akun</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Kelola akun santri Genqupa, reset PIN, atau ubah status keaktifan.</p>
+        </div>
+
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="min-h-12 px-6 py-3 rounded-full bg-primary text-on-primary ink-border ink-stack-shadow font-label text-label-lg inline-flex items-center justify-center gap-2 transition-transform duration-state-change ease-state-change active:translate-x-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-on-primary" aria-hidden="true">person_add</span>
+          <span data-design-text-token="label-lg">Tambah santri</span>
+        </button>
+      </header>
+
+      <!-- Genqupa Students Table -->
+      <section aria-label="Daftar akun santri Genqupa" class="rounded-lg bg-surface ink-border overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-mint-surface ink-border-b">
+            <tr>
+              <th class="px-gutter-xl py-gutter-lg font-label text-label-md text-on-mint-surface">Nama pengguna</th>
+              <th class="px-gutter-xl py-gutter-lg font-label text-label-md text-on-mint-surface">Status</th>
+              <th class="px-gutter-xl py-gutter-lg font-label text-label-md text-on-mint-surface text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-outline-muted">
+            <!-- Row 1 -->
+            <tr>
+              <td class="px-gutter-xl py-gutter-lg">
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">aisyah_contoh01</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Aisyah · Kelas Tahfidz A</span>
+                </div>
+              </td>
+              <td class="px-gutter-xl py-gutter-lg">
+                <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-mint-surface text-on-mint-surface ink-border">Aktif</span>
+              </td>
+              <td class="px-gutter-xl py-gutter-lg">
+                <div class="flex items-center justify-end gap-gutter-sm">
+                  <button type="button" class="min-h-12 px-gutter-md rounded-full bg-yellow-surface text-on-yellow-surface ink-border font-label text-label-md inline-flex items-center justify-center hover:bg-highlight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                    <span data-design-text-token="label-md">Reset PIN</span>
+                  </button>
+                  <button type="button" class="min-h-12 px-gutter-md rounded-full bg-surface text-on-surface ink-border font-label text-label-md inline-flex items-center justify-center hover:bg-mint-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                    <span data-design-text-token="label-md">Nonaktifkan</span>
+                  </button>
+                  <button type="button" class="min-h-12 px-gutter-md rounded-full bg-pink-surface text-on-pink-surface ink-border font-label text-label-md inline-flex items-center justify-center hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                    <span data-design-text-token="label-md">Hapus</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Row 2 -->
+            <tr>
+              <td class="px-gutter-xl py-gutter-lg">
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">fatimah_demo03</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Fatimah · Kelas Tahfidz A</span>
+                </div>
+              </td>
+              <td class="px-gutter-xl py-gutter-lg">
+                <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-mint-surface text-on-mint-surface ink-border">Aktif</span>
+              </td>
+              <td class="px-gutter-xl py-gutter-lg">
+                <div class="flex items-center justify-end gap-gutter-sm">
+                  <button type="button" class="min-h-12 px-gutter-md rounded-full bg-yellow-surface text-on-yellow-surface ink-border font-label text-label-md inline-flex items-center justify-center hover:bg-highlight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                    <span data-design-text-token="label-md">Reset PIN</span>
+                  </button>
+                  <button type="button" class="min-h-12 px-gutter-md rounded-full bg-surface text-on-surface ink-border font-label text-label-md inline-flex items-center justify-center hover:bg-mint-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                    <span data-design-text-token="label-md">Nonaktifkan</span>
+                  </button>
+                  <button type="button" class="min-h-12 px-gutter-md rounded-full bg-pink-surface text-on-pink-surface ink-border font-label text-label-md inline-flex items-center justify-center hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                    <span data-design-text-token="label-md">Hapus</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Row 3 -->
+            <tr>
+              <td class="px-gutter-xl py-gutter-lg">
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">umar_sampel04</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Umar · Kelas Tahfidz B</span>
+                </div>
+              </td>
+              <td class="px-gutter-xl py-gutter-lg">
+                <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-mint-surface text-on-mint-surface ink-border">Aktif</span>
+              </td>
+              <td class="px-gutter-xl py-gutter-lg">
+                <div class="flex items-center justify-end gap-gutter-sm">
+                  <button type="button" class="min-h-12 px-gutter-md rounded-full bg-yellow-surface text-on-yellow-surface ink-border font-label text-label-md inline-flex items-center justify-center hover:bg-highlight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                    <span data-design-text-token="label-md">Reset PIN</span>
+                  </button>
+                  <button type="button" class="min-h-12 px-gutter-md rounded-full bg-surface text-on-surface ink-border font-label text-label-md inline-flex items-center justify-center hover:bg-mint-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                    <span data-design-text-token="label-md">Nonaktifkan</span>
+                  </button>
+                  <button type="button" class="min-h-12 px-gutter-md rounded-full bg-pink-surface text-on-pink-surface ink-border font-label text-label-md inline-flex items-center justify-center hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                    <span data-design-text-token="label-md">Hapus</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Row 4 (Nonaktif) -->
+            <tr>
+              <td class="px-gutter-xl py-gutter-lg">
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">bilal_uji06</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Bilal · Kelas Tahfidz B</span>
+                </div>
+              </td>
+              <td class="px-gutter-xl py-gutter-lg">
+                <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-surface-subtle text-on-surface-variant ink-border">Nonaktif</span>
+              </td>
+              <td class="px-gutter-xl py-gutter-lg">
+                <div class="flex items-center justify-end gap-gutter-sm">
+                  <button type="button" class="min-h-12 px-gutter-md rounded-full bg-yellow-surface text-on-yellow-surface ink-border font-label text-label-md inline-flex items-center justify-center hover:bg-highlight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                    <span data-design-text-token="label-md">Reset PIN</span>
+                  </button>
+                  <button type="button" class="min-h-12 px-gutter-md rounded-full bg-surface text-on-surface ink-border font-label text-label-md inline-flex items-center justify-center hover:bg-mint-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                    <span data-design-text-token="label-md">Nonaktifkan</span>
+                  </button>
+                  <button type="button" class="min-h-12 px-gutter-md rounded-full bg-pink-surface text-on-pink-surface ink-border font-label text-label-md inline-flex items-center justify-center hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+                    <span data-design-text-token="label-md">Hapus</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+  </div>
+
+
+</body></html>

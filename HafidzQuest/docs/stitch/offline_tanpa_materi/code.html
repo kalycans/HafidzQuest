@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline tanpa materi — HafidzQuest</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4DB3AC',
+        'on-primary': '#1F1F29',
+        'highlight': '#FFD93D',
+        'on-highlight': '#1F1F29',
+        'accent': '#F4918F',
+        'on-accent': '#1F1F29',
+        'mint-surface': '#E3F4F2',
+        'on-mint-surface': '#1F1F29',
+        'pink-surface': '#FDE7E7',
+        'on-pink-surface': '#1F1F29',
+        'yellow-surface': '#FFF0C5',
+        'on-yellow-surface': '#1F1F29',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F2EFFD',
+        'on-surface': '#1F1F29',
+        'on-surface-variant': '#464651',
+        'outline': '#1F1F29',
+        'outline-muted': '#C7C5D3',
+        'success': '#006A65',
+        'on-success': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Nunito Sans"', 'sans-serif'],
+        'headline': ['"Nunito Sans"', 'sans-serif'],
+        'title': ['"Nunito Sans"', 'sans-serif'],
+        'body': ['"Nunito Sans"', 'sans-serif'],
+        'label': ['"Nunito Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '800' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+  <style>
+    .ink-border { border: 1.5px solid #1F1F29; }
+    .ink-stack-shadow { box-shadow: 4px 4px 0px #1F1F29; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto px-page-margin py-gutter-xl flex flex-col justify-between gap-section" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Back Bar -->
+    <header class="flex items-center gap-gutter-md">
+      <a href="../beranda/Beranda.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Kembali" class="w-12 h-12 rounded-full bg-surface text-on-surface ink-border inline-flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change hover:bg-mint-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline focus-visible:ring-offset-2">
+        <span class="material-symbols-outlined text-on-surface" aria-hidden="true">arrow_back</span>
+      </a>
+      <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">HafidzQuest</span>
+    </header>
+
+    <!-- Offline Stacked Illustration & Message -->
+    <main class="flex flex-col items-center text-center gap-gutter-xl">
+      <div class="relative w-full max-w-xs">
+        <div class="absolute inset-0 translate-x-2 translate-y-2 rounded-lg bg-primary ink-border" aria-hidden="true"></div>
+        <div class="relative rounded-lg bg-mint-surface p-gutter-xl ink-border flex flex-col items-center gap-gutter-md">
+          <!-- Playful Cloud Off Illustration -->
+          <svg width="112" height="84" viewBox="0 0 112 84" fill="none" aria-hidden="true">
+            <path d="M28 60H82C90.8 60 98 52.8 98 44C98 35.9 92 29.2 84.2 28.2C81.3 18.8 72.5 12 62 12C50.3 12 40.6 20.5 38.8 31.7C37.5 31.2 36.1 31 34.5 31C26.5 31 20 37.5 20 45.5C20 53.5 21.5 60 28 60Z" fill="#FFFFFF" stroke="#1F1F29" stroke-width="1.5" stroke-linejoin="round"></path>
+            <circle cx="84" cy="56" r="14" fill="#FFD93D" stroke="#1F1F29" stroke-width="1.5"></circle>
+            <path d="M84 49V57" stroke="#1F1F29" stroke-width="1.5" stroke-linecap="round"></path>
+            <circle cx="84" cy="61.5" r="1.2" fill="#1F1F29"></circle>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-surface text-on-surface ink-border">Tidak ada koneksi</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center gap-gutter-sm px-gutter-sm">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Sambungkan internet untuk mengunduh materi</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty max-w-xs">
+          Setelah materi terunduh, kamu bisa mengulang hafalan lagi dengan tenang.
+        </p>
+      </div>
+    </main>
+
+    <!-- Primary Retry Button: Coba lagi -->
+    <footer class="pb-gutter-sm">
+      <a href="../beranda/Beranda.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-12 w-full px-6 py-3 rounded-full bg-primary text-on-primary ink-border ink-stack-shadow font-label text-label-lg inline-flex items-center justify-center gap-2 transition-transform duration-state-change ease-state-change active:translate-x-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline focus-visible:ring-offset-2">
+        <span class="material-symbols-outlined text-on-primary" aria-hidden="true">refresh</span>
+        <span data-design-text-token="label-lg">Coba lagi</span>
+      </a>
+    </footer>
+
+  </div>
+
+
+</body></html>
