@@ -98,7 +98,7 @@ export function buildSessionSyncPayload(session: QuizSession): Record<string, un
 
   return {
     client_session_id: session.id,
-    mode: session.mode,
+    mode: session.isExpertVoice ? 'expert_voice' : session.mode,
     category: session.selection.category,
     juz: session.selection.juz,
     portion: session.selection.portion,

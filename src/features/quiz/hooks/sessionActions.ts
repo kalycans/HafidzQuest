@@ -37,6 +37,7 @@ export interface StartSpec {
   /** Jumlah pilihan jawaban: 3 atau 4 (FR-26). */
   optionCount: 3 | 4;
   isChallenge: boolean;
+  isExpertVoice?: boolean;
 }
 
 function isQuizMode(value: string | null): value is QuizMode {
@@ -87,6 +88,7 @@ export function parseStartSpec(search: string, profile: Profile | null): StartSp
       questionCount,
       optionCount: normalizeOptionCount(Number(params.get('options') ?? 4)),
       isChallenge: params.get('challenge') === '1',
+      isExpertVoice: params.get('expert') === '1',
     };
   }
 
@@ -110,6 +112,7 @@ export interface StartSessionArgs {
   questionCount: number | null;
   optionCount: number;
   isChallenge?: boolean;
+  isExpertVoice?: boolean;
 }
 
 export interface StartSessionResult {
@@ -235,6 +238,10 @@ export async function startSession(args: StartSessionArgs): Promise<StartSession
     }
   }
 
+  const finalSession: QuizSession = args.isExpertVoice
+    ? { ...drawn.session, isExpertVoice: true }
+    : drawn.session;
+
   const nextProfile: Profile = {
     ...profile,
     lastMode: mode,
@@ -245,9 +252,8 @@ export async function startSession(args: StartSessionArgs): Promise<StartSession
   };
   await Promise.all([
     saveBank(drawn.bank),
-    saveSession(drawn.session),
+    saveSession(finalSession),
     saveProfile(nextProfile),
   ]);
-
-  return { session: drawn.session, bank: drawn.bank, profile: nextProfile, refreshed: drawn.refreshed };
+  return { session: finalSession, bank: drawn.bank, profile: nextProfile, refreshed: drawn.refreshed };
 }

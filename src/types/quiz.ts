@@ -84,6 +84,8 @@ export interface QuizSession {
   optionCount: number;
   questionCount: number;
   isChallenge: boolean;
+  /** true bila sesi dimainkan dalam Mode Expert (Auto-Check Suara / Hybrid tanpa pilihan ganda). */
+  isExpertVoice?: boolean;
   questions: Question[];
   currentIndex: number;
   answers: SessionAnswer[];
@@ -187,4 +189,20 @@ export interface SyncQueueItem {
   lastError?: string;
   createdAt: string;
   syncedAt?: string;
+}
+
+export interface VoiceSubmissionItem {
+  id: string;
+  sessionId: string;
+  questionKey: string;
+  mode: QuizMode;
+  surah: number;
+  ayahStart: number;
+  ayahEnd: number;
+  expectedText: string;
+  mimeType: string;
+  audioBlob: Blob;
+  status: 'pending' | 'checked';
+  confidence?: number;
+  createdAt: string;
 }

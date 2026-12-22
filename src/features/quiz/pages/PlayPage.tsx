@@ -20,6 +20,7 @@ import {
   unlockSfxAudio,
 } from '../../../utils/quizSfx';
 import { AnswerOptionRow } from '../components/AnswerOptionRow';
+import { ExpertVoicePanel } from '../components/ExpertVoicePanel';
 import { ProgressHeader } from '../components/ProgressHeader';
 import { usePlaySession } from '../hooks/usePlaySession';
 import {
@@ -153,8 +154,11 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
   // Tahap 1 (10 detik tanpa jawaban): bacakan ulang audio soal.
   // Tahap 2 (20 detik total tanpa jawaban setelah dibaca ulang): anggap tawaqquf,
   // bunyikan Bel 2 kali (Ganti Soal), tampilkan silang merah, lalu lanjut ke soal berikutnya.
+  // (Dinonaktifkan pada Mode Expert agar anak leluasa merekam suara).
   useEffect(() => {
-    if (!currentQuestionKey || isAnswered || audio.playingKey !== null) return;
+    if (session.isExpertVoice || !currentQuestionKey || isAnswered || audio.playingKey !== null) {
+      return;
+    }
     const timer = window.setTimeout(() => {
       if (idleStep === 0) {
         setIdleStep(1);
@@ -341,28 +345,47 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
               </button>
             </div>
           </div>
-          <div className="flex flex-col gap-gutter-md" role="group" aria-label="Pilihan jawaban">
-            {question.options.map((option, index) => {
-              const letter = LETTERS[index] ?? '?';
-              const key = optionAudioKey(option.key);
-              return (
-                <AnswerOptionRow
-                  key={option.key}
-                  option={option}
-                  letter={letter}
-                  answered={answered}
-                  isCorrectOption={option.key === question.correctKey}
-                  isSelected={answer?.selectedKey === option.key}
-                  playing={audio.playingKey === key}
-                  mutedAudio={answered && option.key !== question.correctKey && option.key !== answer?.selectedKey}
-                  onPlay={() => {
-                    if (option.audio) audio.toggle({ key, urls: [option.audio] });
-                  }}
-                  onChoose={() => handleChooseOption(option.key)}
-                />
-              );
-            })}
-          </div>
+          {session.isExpertVoice ? (
+            <ExpertVoicePanel
+              key={question.key}
+              sessionId={session.id}
+              question={question}
+              mode={session.mode}
+              answered={answered}
+              isCorrect={isCorrect}
+              onStopPromptAudio={audio.stop}
+              onResolve={(voiceCorrect) =>
+                handleChooseOption(voiceCorrect ? question.correctKey : '__voice_wrong__')
+              }
+            />
+          ) : (
+            <div className="flex flex-col gap-gutter-md" role="group" aria-label="Pilihan jawaban">
+              {question.options.map((option, index) => {
+                const letter = LETTERS[index] ?? '?';
+                const key = optionAudioKey(option.key);
+                return (
+                  <AnswerOptionRow
+                    key={option.key}
+                    option={option}
+                    letter={letter}
+                    answered={answered}
+                    isCorrectOption={option.key === question.correctKey}
+                    isSelected={answer?.selectedKey === option.key}
+                    playing={audio.playingKey === key}
+                    mutedAudio={
+                      answered &&
+                      option.key !== question.correctKey &&
+                      option.key !== answer?.selectedKey
+                    }
+                    onPlay={() => {
+                      if (option.audio) audio.toggle({ key, urls: [option.audio] });
+                    }}
+                    onChoose={() => handleChooseOption(option.key)}
+                  />
+                );
+              })}
+            </div>
+          )}
           {audio.error ? (
             <p role="alert" className="ink-border rounded-card bg-pink-surface px-gutter-md py-gutter-sm font-body text-body-md text-error">
               {audio.error}

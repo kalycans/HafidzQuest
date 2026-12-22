@@ -71,6 +71,7 @@ export function RangePage() {
   );
   const [selectedCount, setSelectedCount] = useState<number>(10);
   const [optionCount, setOptionCount] = useState<3 | 4>(profile?.lastOptionCount === 3 ? 3 : 4);
+  const [isExpertVoice, setIsExpertVoice] = useState<boolean>(false);
   const [ctaModal, setCtaModal] = useState<'quota_exhausted' | 'locked_feature' | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
 
@@ -171,6 +172,9 @@ export function RangePage() {
       if (selection.endSurah !== undefined) {
         query.set('endSurah', String(selection.endSurah));
       }
+    }
+    if (isExpertVoice) {
+      query.set('expert', '1');
     }
     navigate(`/main/baru?${query.toString()}`);
   };
@@ -580,28 +584,60 @@ export function RangePage() {
             </p>
           </section>
 
-          {/* Jumlah pilihan jawaban: 4 (default) atau 3 (FR-26) */}
-          <section aria-label="Jumlah pilihan jawaban" className="flex flex-col gap-gutter-sm">
-            <h2 className="font-title text-title-md text-on-surface">Jumlah pilihan jawaban</h2>
-            <div className="flex flex-wrap gap-gutter-sm" role="group" aria-label="Pilihan jumlah jawaban">
-              {([4, 3] as const).map((n) => {
-                const active = optionCount === n;
-                return (
-                  <button
-                    key={n}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setOptionCount(n)}
-                    className={`press ink-border inline-flex min-h-12 items-center justify-center rounded-full px-gutter-lg font-label text-label-lg tabular-nums ${
-                      active ? 'bg-primary text-on-primary' : 'bg-surface text-on-surface hover:bg-mint-surface'
-                    }`}
-                  >
-                    {n} pilihan
-                  </button>
-                );
-              })}
+          {/* Mode Jawaban: Pilihan Ganda atau Mode Expert (Suara) */}
+          <section aria-label="Mode jawaban" className="flex flex-col gap-gutter-sm">
+            <h2 className="font-title text-title-md text-on-surface">Mode jawaban</h2>
+            <div className="flex flex-wrap gap-gutter-sm" role="group" aria-label="Pilihan mode jawaban">
+              <button
+                type="button"
+                aria-pressed={!isExpertVoice}
+                onClick={() => setIsExpertVoice(false)}
+                className={`press ink-border inline-flex min-h-12 items-center justify-center rounded-full px-gutter-lg font-label text-label-lg ${
+                  !isExpertVoice ? 'bg-primary text-on-primary' : 'bg-surface text-on-surface hover:bg-mint-surface'
+                }`}
+              >
+                Pilihan ganda
+              </button>
+              <button
+                type="button"
+                aria-pressed={isExpertVoice}
+                onClick={() => setIsExpertVoice(true)}
+                className={`press ink-border inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full px-gutter-lg font-label text-label-lg ${
+                  isExpertVoice ? 'bg-primary text-on-primary' : 'bg-surface text-on-surface hover:bg-mint-surface'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">
+                  mic
+                </span>
+                <span>Mode Expert (Suara)</span>
+              </button>
             </div>
           </section>
+
+          {/* Jumlah pilihan jawaban: 4 (default) atau 3 (FR-26) */}
+          {!isExpertVoice ? (
+            <section aria-label="Jumlah pilihan jawaban" className="flex flex-col gap-gutter-sm">
+              <h2 className="font-title text-title-md text-on-surface">Jumlah pilihan jawaban</h2>
+              <div className="flex flex-wrap gap-gutter-sm" role="group" aria-label="Pilihan jumlah jawaban">
+                {([4, 3] as const).map((n) => {
+                  const active = optionCount === n;
+                  return (
+                    <button
+                      key={n}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setOptionCount(n)}
+                      className={`press ink-border inline-flex min-h-12 items-center justify-center rounded-full px-gutter-lg font-label text-label-lg tabular-nums ${
+                        active ? 'bg-primary text-on-primary' : 'bg-surface text-on-surface hover:bg-mint-surface'
+                      }`}
+                    >
+                      {n} pilihan
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
         </div>
 
         <footer className="flex flex-col gap-gutter-sm pb-gutter-sm pt-gutter-sm">

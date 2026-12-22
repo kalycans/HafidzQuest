@@ -1,4 +1,10 @@
-import type { Profile, QuizSession, StoredBank, SyncQueueItem } from '../../types/quiz';
+import type {
+  Profile,
+  QuizSession,
+  StoredBank,
+  SyncQueueItem,
+  VoiceSubmissionItem,
+} from '../../types/quiz';
 import { makeId } from '../../lib/id';
 import { db } from './db';
 
@@ -224,6 +230,19 @@ export async function markSyncFailed(id: string, error: string): Promise<void> {
     retryCount: item.retryCount + 1,
     lastError: error,
   });
+}
+
+export async function saveVoiceSubmission(
+  input: Omit<VoiceSubmissionItem, 'id' | 'createdAt'>,
+  now = new Date(),
+): Promise<VoiceSubmissionItem> {
+  const item: VoiceSubmissionItem = {
+    ...input,
+    id: makeId('voice'),
+    createdAt: now.toISOString(),
+  };
+  await db.voiceSubmissions.put(item);
+  return item;
 }
 
 export async function getSession(id: string): Promise<QuizSession | undefined> {
