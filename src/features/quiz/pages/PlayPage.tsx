@@ -1,4 +1,4 @@
-import { CheckCircle2, Volume2, VolumeX, XCircle } from 'lucide-react';
+import { CheckCircle2, HelpCircle, Volume2, VolumeX, XCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { PageBody, PageShell } from '../../../app/PageShell';
@@ -6,15 +6,18 @@ import { AyahText } from '../../../components/AyahText';
 import { BackHeader } from '../../../components/BackHeader';
 import { Button } from '../../../components/Button';
 import { QuizFeedbackOverlay } from '../../../components/quiz/QuizFeedbackOverlay';
+import { QuizRulesModal } from '../../../components/quiz/QuizRulesModal';
 import { LoadingState, ErrorState } from '../../../components/States';
 import { useAudioPlayer } from '../../../components/useAudioPlayer';
-import { modeInstruction, modeLabel } from '../../../lib/quizLabels';
+import { modeInstruction, modeLabel, selectionTitle } from '../../../lib/quizLabels';
 import {
   isSfxMuted,
   playBellSfx,
   playCorrectSfx,
   playWrongSfx,
   setSfxMuted,
+  stopAllSfx,
+  unlockSfxAudio,
 } from '../../../utils/quizSfx';
 import { AnswerOptionRow } from '../components/AnswerOptionRow';
 import { ProgressHeader } from '../components/ProgressHeader';
@@ -96,6 +99,7 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
   const question = currentQuestion(session);
   const [sfxMuted, setSfxMutedState] = useState(() => isSfxMuted());
   const [idleStep, setIdleStep] = useState<0 | 1>(0);
+  const [rulesOpen, setRulesOpen] = useState(false);
   const [feedbackOverlay, setFeedbackOverlay] = useState<{ key: string; isCorrect: boolean } | null>(
     null,
   );
@@ -123,6 +127,15 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
   useEffect(() => {
     setIdleStep(0);
     setFeedbackOverlay(null);
+
+    // Preload audio soal saat ini & soal berikutnya (N+1) di latar belakang agar instan
+    const nextQuestion = session.questions[session.currentIndex + 1];
+    const urlsToPreload = [
+      ...currentPromptUrls,
+      ...(nextQuestion ? nextQuestion.prompt.map((p) => p.audio) : []),
+    ];
+    audio.preload(urlsToPreload);
+
     if (!currentQuestionKey || !shouldAutoPlayNextRef.current) return;
     shouldAutoPlayNextRef.current = false;
     audio.play({ key: PROMPT_AUDIO_KEY, urls: currentPromptUrls });
@@ -223,6 +236,9 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
   };
 
   const handleNextQuestion = () => {
+    stopAllSfx();
+    unlockSfxAudio();
+    setFeedbackOverlay(null);
     if (last) {
       playBellSfx(3);
     } else {
@@ -269,13 +285,13 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
                 ) : null}
               </div>
 
-              <div className="ink-border flex w-full flex-col items-center justify-center gap-gutter-md rounded-card bg-mint-surface p-gutter-lg">
+              <div className="ink-border flex max-h-[34dvh] w-full flex-col items-center justify-start gap-gutter-md overflow-y-auto rounded-card bg-mint-surface p-gutter-lg">
                 {question.prompt.map((ayah, index) => (
                   <AyahText
                     key={`${ayah.s}:${ayah.a}:${index}`}
                     arab={ayah.arab}
                     glyph={ayah.glyph}
-                    className="ayah ayah-lg w-full text-center"
+                    className="ayah ayah-lg w-full text-center leading-relaxed"
                   />
                 ))}
               </div>
@@ -300,20 +316,30 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
             <h2 className="font-label text-label-md text-on-surface-variant">
               {modeInstruction(session.mode)}
             </h2>
-            <button
-              type="button"
-              onClick={handleToggleSfx}
-              aria-label={sfxMuted ? 'Nyalakan efek suara' : 'Matikan efek suara'}
-              aria-pressed={!sfxMuted}
-              className="ink-border inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-surface px-gutter-md py-1 font-label text-label-md text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface"
-            >
-              {sfxMuted ? (
-                <VolumeX className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Volume2 className="h-4 w-4 text-primary" aria-hidden="true" />
-              )}
-              <span>{sfxMuted ? 'SFX Mati' : 'SFX Aktif'}</span>
-            </button>
+            <div className="flex shrink-0 items-center gap-gutter-xs">
+              <button
+                type="button"
+                onClick={() => setRulesOpen(true)}
+                aria-label="Lihat aturan main dan penilaian"
+                className="ink-border inline-flex min-h-9 items-center justify-center rounded-full bg-surface px-2.5 py-1 font-label text-label-md text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface"
+              >
+                <HelpCircle className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleSfx}
+                aria-label={sfxMuted ? 'Nyalakan efek suara' : 'Matikan efek suara'}
+                aria-pressed={!sfxMuted}
+                className="ink-border inline-flex min-h-9 items-center gap-1.5 rounded-full bg-surface px-gutter-md py-1 font-label text-label-md text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface"
+              >
+                {sfxMuted ? (
+                  <VolumeX className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Volume2 className="h-4 w-4 text-primary" aria-hidden="true" />
+                )}
+                <span>{sfxMuted ? 'SFX Mati' : 'SFX Aktif'}</span>
+              </button>
+            </div>
           </div>
           <div className="flex flex-col gap-gutter-md" role="group" aria-label="Pilihan jawaban">
             {question.options.map((option, index) => {
@@ -393,6 +419,14 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
         key={feedbackOverlay?.key ?? 'idle'}
         visible={feedbackOverlay !== null}
         isCorrect={feedbackOverlay?.isCorrect ?? true}
+      />
+      <QuizRulesModal
+        open={rulesOpen}
+        mode={session.mode}
+        rangeSummary={selectionTitle(session.selection)}
+        questionCount={total}
+        variant="in_game"
+        onClose={() => setRulesOpen(false)}
       />
     </PageShell>
   );

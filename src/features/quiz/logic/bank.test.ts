@@ -11,6 +11,7 @@ import {
   questionKeyFor,
   questionLabelAfterAnswer,
   questionLabelBeforeAnswer,
+  selectSambungSuratPromptAyahs,
   type BuildBankOptions,
 } from './bank';
 import { resolveRange } from './range';
@@ -541,5 +542,37 @@ describe('pengaturan bank: target, unseenFirst, excludeKeys, validasi (FR-30, BR
     expect(q.isChallenge).toBe(true);
     expect(questionLabelBeforeAnswer(q)).toBeNull();
     expect(questionLabelAfterAnswer(q)).toBe(q.label);
+  });
+});
+
+describe('Pemilihan potongan ayat Sambung Surat (panjang vs pendek)', () => {
+  const shortVerse = (a: number, arab: string) => ({
+    s: 98,
+    a,
+    arab,
+    audio: `/audio/98/${a}.mp3`,
+  });
+
+  const longArab = Array.from({ length: 20 }, () => 'كَلِمَةٌ').join(' ');
+
+  it('ayat terakhir panjang (>= 18 kata / >= 110 huruf) hanya menampilkan 1 ayat terakhir meski rng < 0.5', () => {
+    const prev = shortVerse(7, 'إِنَّ الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ');
+    const last = shortVerse(8, longArab);
+    const picked = selectSambungSuratPromptAyahs(last, prev, () => 0.1);
+    expect(picked).toEqual([last]);
+  });
+
+  it('ayat terakhir pendek + ayat sebelumnya pendek (gabungan <= 24 kata & <= 150 huruf) digabung saat rng < 0.5', () => {
+    const prev = shortVerse(1, 'قُلْ هُوَ اللَّهُ أَحَدٌ');
+    const last = shortVerse(2, 'اللَّهُ الصَّمَدُ');
+    const picked = selectSambungSuratPromptAyahs(last, prev, () => 0.1);
+    expect(picked).toEqual([prev, last]);
+  });
+
+  it('ayat terakhir pendek + ayat sebelumnya panjang tetap menampilkan ayat terakhir saja', () => {
+    const prev = shortVerse(7, longArab);
+    const last = shortVerse(8, 'ذَٰلِكَ لِمَنْ خَشِيَ رَبَّهُ');
+    const picked = selectSambungSuratPromptAyahs(last, prev, () => 0.1);
+    expect(picked).toEqual([last]);
   });
 });

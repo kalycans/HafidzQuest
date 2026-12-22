@@ -290,6 +290,57 @@ function buildSambungAyat(ref: AyahRef, key: string, ctx: BuildContext): Questio
 // ---------------------------------------------------------------------------
 // Sambung Surat (FR-11, BR-14, BR-16, AC-15)
 // ---------------------------------------------------------------------------
+
+export const SAMBUNG_SURAT_MAX_SINGLE_CHARS = 110;
+export const SAMBUNG_SURAT_MAX_SINGLE_WORDS = 18;
+export const SAMBUNG_SURAT_MAX_COMBINED_CHARS = 150;
+export const SAMBUNG_SURAT_MAX_COMBINED_WORDS = 24;
+
+export function measureAyahLength(arab: string): { charCount: number; wordCount: number } {
+  const words = arab.trim().split(/\s+/).filter(Boolean);
+  const stripped = arab.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\s]/g, '');
+  return {
+    charCount: stripped.length,
+    wordCount: words.length,
+  };
+}
+
+/**
+ * Memilih potongan ayat untuk soal Sambung Surat:
+ * - Jika ayat terakhir panjang (>= 110 karakter Arab tanpa harakat/spasi atau >= 18 kata),
+ *   tampilkan ayat terakhir saja.
+ * - Jika ayat terakhir pendek, boleh digabung dengan ayat sebelumnya (prevVerse + lastVerse)
+ *   hanya jika ayat sebelumnya juga pendek dan gabungan keduanya <= 24 kata & <= 150 karakter.
+ */
+export function selectSambungSuratPromptAyahs(
+  lastVerse: PromptAyah,
+  prevVerse: PromptAyah | null,
+  rng: () => number,
+): PromptAyah[] {
+  const lastLen = measureAyahLength(lastVerse.arab);
+  const lastIsLong =
+    lastLen.charCount >= SAMBUNG_SURAT_MAX_SINGLE_CHARS ||
+    lastLen.wordCount >= SAMBUNG_SURAT_MAX_SINGLE_WORDS;
+
+  if (lastIsLong || !prevVerse) {
+    return [lastVerse];
+  }
+
+  const prevLen = measureAyahLength(prevVerse.arab);
+  const prevIsShort =
+    prevLen.charCount < SAMBUNG_SURAT_MAX_SINGLE_CHARS &&
+    prevLen.wordCount < SAMBUNG_SURAT_MAX_SINGLE_WORDS;
+  const combinedOk =
+    prevLen.wordCount + lastLen.wordCount <= SAMBUNG_SURAT_MAX_COMBINED_WORDS &&
+    prevLen.charCount + lastLen.charCount <= SAMBUNG_SURAT_MAX_COMBINED_CHARS;
+
+  if (prevIsShort && combinedOk && rng() < 0.5) {
+    return [prevVerse, lastVerse];
+  }
+
+  return [lastVerse];
+}
+
 function buildSambungSurat(ref: AyahRef, key: string, ctx: BuildContext): Question | null {
   const { s } = ref;
   const { index, source, range, optionCount, isChallenge, rng } = ctx;
@@ -301,15 +352,11 @@ function buildSambungSurat(ref: AyahRef, key: string, ctx: BuildContext): Questi
   const correct = ayahOption(source, s + 1, 1);
   if (!correct) return null;
 
-  // Tampilkan 1 atau 2 ayat terakhir surat.
-  const takeTwo = meta.count >= 2 && rng() < 0.5;
-  const from = takeTwo ? meta.count - 1 : meta.count;
-  const prompt: PromptAyah[] = [];
-  for (let a = from; a <= meta.count; a++) {
-    const p = promptOf(source, s, a);
-    if (!p) return null;
-    prompt.push(p);
-  }
+  const lastVerse = promptOf(source, s, meta.count);
+  if (!lastVerse) return null;
+  const prevVerse = meta.count >= 2 ? promptOf(source, s, meta.count - 1) : null;
+  const prompt = selectSambungSuratPromptAyahs(lastVerse, prevVerse, rng);
+  const takeTwo = prompt.length === 2;
 
   // Pengecoh: ayat pertama surat lain, bukan basmalah pembuka (BR-06).
   // Utamakan yang berada di rentang, terdekat dengan surat jawaban (BR-03).

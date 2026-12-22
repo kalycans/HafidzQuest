@@ -48,6 +48,16 @@ function stopActiveVo(): void {
   activeVoAudio = null;
 }
 
+/** Menghentikan SFX / VO yang sedang aktif (dipanggil saat klik Lanjut agar tidak menabrak murattal). */
+export function stopAllSfx(): void {
+  stopActiveVo();
+}
+
+/** Membuka kunci AudioContext secara sinkron saat interaksi tombol. */
+export function unlockSfxAudio(): void {
+  getAudioContext();
+}
+
 /**
  * Mencoba memutar file suara lokal di `/sfx/*.mp3` (offline-ready) dengan
  * fallback senyap ke Web Audio API apabila file audio lokal belum tersedia.
@@ -105,7 +115,9 @@ export function playCorrectSfx(): void {
 
 /**
  * SFX jawaban SALAH:
- * Dua nada turun tumpul & lembut (D4 -> A3, total ~260ms) + suara lokal `/sfx/wrong-bell.mp3` bila tersedia.
+ * Efek turun dramatis ala kuis ("tee-tee-teeuuuw...", ~900ms) dengan
+ * 3 langkah nada turun + pitch slide & low-pass filter lembut (tetap ramah telinga anak)
+ * serta dukungan file lokal `/sfx/wrong-bell.mp3` bila tersedia.
  */
 export function playWrongSfx(): void {
   if (isSfxMuted()) return;
@@ -116,28 +128,44 @@ export function playWrongSfx(): void {
   const now = ctx.currentTime;
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(650, now);
+  filter.frequency.setValueAtTime(950, now);
+  filter.frequency.exponentialRampToValueAtTime(380, now + 0.88);
   filter.connect(ctx.destination);
 
-  const notes = [
-    { freq: 293.66, start: 0, dur: 0.12, peak: 0.16 }, // D4
-    { freq: 220.0, start: 0.11, dur: 0.15, peak: 0.15 }, // A3
+  const steps = [
+    { startFreq: 311.13, endFreq: 300.0, start: 0, dur: 0.18, peak: 0.18 }, // Eb4
+    { startFreq: 293.66, endFreq: 282.0, start: 0.19, dur: 0.18, peak: 0.19 }, // D4
+    { startFreq: 277.18, endFreq: 175.0, start: 0.38, dur: 0.52, peak: 0.21 }, // Db4 -> turun panjang
   ];
 
-  for (const n of notes) {
-    const osc = ctx.createOscillator();
+  for (const s of steps) {
+    const oscMain = ctx.createOscillator();
+    const oscSub = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(n.freq, now + n.start);
 
-    gain.gain.setValueAtTime(0.0001, now + n.start);
-    gain.gain.exponentialRampToValueAtTime(n.peak, now + n.start + 0.018);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+    oscMain.type = 'sawtooth';
+    oscSub.type = 'triangle';
 
-    osc.connect(gain);
+    oscMain.frequency.setValueAtTime(s.startFreq, now + s.start);
+    oscMain.frequency.exponentialRampToValueAtTime(s.endFreq, now + s.start + s.dur);
+
+    // Sub-oktaf tipis agar terdengar lebih dalam dan menegangkan
+    oscSub.frequency.setValueAtTime(s.startFreq * 0.5, now + s.start);
+    oscSub.frequency.exponentialRampToValueAtTime(s.endFreq * 0.5, now + s.start + s.dur);
+
+    gain.gain.setValueAtTime(0.0001, now + s.start);
+    gain.gain.linearRampToValueAtTime(s.peak, now + s.start + 0.02);
+    gain.gain.setValueAtTime(s.peak * 0.85, now + s.start + s.dur * 0.65);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + s.start + s.dur);
+
+    oscMain.connect(gain);
+    oscSub.connect(gain);
     gain.connect(filter);
-    osc.start(now + n.start);
-    osc.stop(now + n.start + n.dur + 0.02);
+
+    oscMain.start(now + s.start);
+    oscSub.start(now + s.start);
+    oscMain.stop(now + s.start + s.dur + 0.03);
+    oscSub.stop(now + s.start + s.dur + 0.03);
   }
 }
 

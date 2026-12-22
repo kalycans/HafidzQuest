@@ -3,14 +3,20 @@ import type { AyahRef, GlyphRun } from './quran';
 // Tipe bersama untuk kuis. Mengacu docs/03-prd.md dan docs/07-database-design.md.
 
 export type QuizMode = 'sambung_ayat' | 'sambung_surat' | 'tebak_surat';
-export type Category = 'juz30' | 'juz_lain';
+export type Category = 'juz30' | 'juz_lain' | 'custom';
 export type Portion = '1/8' | '1/4' | '1/2_awal' | '1/2_akhir' | 'full';
 
 export interface RangeSelection {
   category: Category;
-  /** 30 untuk kategori juz30; 1-29 untuk kategori juz_lain. */
+  /** 30 untuk kategori juz30; 1-29 untuk kategori juz_lain; Juz Awal (1-30) untuk kategori custom. */
   juz: number;
   portion: Portion;
+  /** Khusus kategori custom: Juz Akhir (1-30, >= juz). */
+  endJuz?: number;
+  /** Khusus kategori custom: Surat Awal opsional di dalam Juz Awal. */
+  startSurah?: number;
+  /** Khusus kategori custom: Surat Akhir opsional di dalam Juz Akhir. */
+  endSurah?: number;
 }
 
 export interface Option {

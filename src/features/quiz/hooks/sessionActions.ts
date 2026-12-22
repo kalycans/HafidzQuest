@@ -54,28 +54,29 @@ export function parseStartSpec(search: string, profile: Profile | null): StartSp
     const category = params.get('category');
     const juz = Number(params.get('juz'));
     const portion = params.get('portion');
-    const selection = {
-      category: category === 'juz30' || category === 'juz_lain' ? category : null,
-      juz,
-      portion,
-    };
-    if (
-      !isQuizMode(modeParam) ||
-      selection.category === null ||
-      typeof selection.portion !== 'string' ||
-      !isValidSelection({
-        category: selection.category,
-        juz: selection.juz,
-        portion: selection.portion as RangeSelection['portion'],
-      })
-    ) {
+    const endJuzRaw = params.get('endJuz');
+    const startSurahRaw = params.get('startSurah');
+    const endSurahRaw = params.get('endSurah');
+    const parsedCategory =
+      category === 'juz30' || category === 'juz_lain' || category === 'custom' ? category : null;
+
+    if (!isQuizMode(modeParam) || parsedCategory === null || typeof portion !== 'string') {
       return null;
     }
-    const validSelection: RangeSelection = {
-      category: selection.category,
-      juz: selection.juz,
-      portion: selection.portion as RangeSelection['portion'],
+
+    const candidateSelection: RangeSelection = {
+      category: parsedCategory,
+      juz,
+      portion: portion as RangeSelection['portion'],
+      ...(endJuzRaw ? { endJuz: Number(endJuzRaw) } : {}),
+      ...(startSurahRaw ? { startSurah: Number(startSurahRaw) } : {}),
+      ...(endSurahRaw ? { endSurah: Number(endSurahRaw) } : {}),
     };
+
+    if (!isValidSelection(candidateSelection)) {
+      return null;
+    }
+    const validSelection: RangeSelection = candidateSelection;
     const countRaw = params.get('count');
     const parsedCount = countRaw === null || countRaw === 'all' ? null : Number(countRaw);
     const questionCount =

@@ -71,18 +71,30 @@ export function portionLabel(portion: Portion | string): string {
 }
 
 export function categoryLabel(category: Category): string {
-  return category === 'juz30' ? 'Juz 30' : 'Juz 1-29';
+  if (category === 'juz30') return 'Juz 30';
+  if (category === 'custom') return 'Juz & Surat';
+  return 'Juz 1-29';
 }
 
 export function selectionTitle(selection: RangeSelection): string {
   if (selection.category === 'juz30') {
     return `Juz 'Amma (Juz 30) · ${portionLabel(selection.portion)}`;
   }
+  if (selection.category === 'custom') {
+    const endJuz = selection.endJuz ?? selection.juz;
+    return endJuz === selection.juz
+      ? `Juz ${selection.juz} (Rentang Surat)`
+      : `Juz ${selection.juz}–${endJuz}`;
+  }
   return `Juz ${selection.juz} · ${portionLabel(selection.portion)}`;
 }
 
 export function selectionShort(selection: RangeSelection): string {
   if (selection.category === 'juz30') return `Juz 30 ${portionLabel(selection.portion)}`;
+  if (selection.category === 'custom') {
+    const endJuz = selection.endJuz ?? selection.juz;
+    return endJuz === selection.juz ? `Juz ${selection.juz} Pilihan` : `Juz ${selection.juz}–${endJuz}`;
+  }
   return `Juz ${selection.juz} ${portionLabel(selection.portion)}`;
 }
 

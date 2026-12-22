@@ -209,6 +209,16 @@ export function surahNumbersForSelection(selection: RangeSelection): number[] {
     return [...out].sort((a, b) => a - b);
   }
 
+  if (selection.category === 'custom') {
+    const startJuz = selection.juz;
+    const endJuz = selection.endJuz ?? startJuz;
+    const rubs = quranIndex.rubs.filter((r) => r.juz >= startJuz && r.juz <= endJuz);
+    if (rubs.length > 0) {
+      addNeighbors(out, rubs[0].start[0], rubs[rubs.length - 1].end[0], 2);
+    }
+    return [...out].sort((a, b) => a - b);
+  }
+
   const rubs = quranIndex.rubs.filter((r) => r.juz === selection.juz);
   if (rubs.length > 0) {
     addNeighbors(out, rubs[0].start[0], rubs[rubs.length - 1].end[0], 2);

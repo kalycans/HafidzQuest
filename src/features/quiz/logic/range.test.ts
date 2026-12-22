@@ -13,6 +13,7 @@ import {
   portionsForCategory,
   resolveRange,
   rubsForSelection,
+  surahsInJuz,
 } from './range';
 import { bankSizeForSelection as bankSizeFromBank, candidateCountForSelection } from './bank';
 import { juz30, juzLain, sel, testIndex } from './testUtils';
@@ -309,5 +310,49 @@ describe('bank soal dan pilihan jumlah (FR-09, FR-30, BR-18, AC-19, AC-20)', () 
     expect(bankSizeFromBank('sambung_ayat', juz30('full'), testIndex, true)).toBe(60);
     expect(JUZ_30).toBe(30);
     expect(surahName(114)).toBeTruthy();
+  });
+});
+
+describe('Rentang Juz & Surat (custom Awal -> Akhir)', () => {
+  it('Juz 30 tanpa pilih surat mencakup seluruh surat Juz 30 (78–114)', () => {
+    const range = resolveRange({ category: 'custom', juz: 30, endJuz: 30, portion: 'full' }, testIndex);
+    expect(range).not.toBeNull();
+    expect(range!.start).toEqual({ s: 78, a: 1 });
+    expect(range!.end).toEqual({ s: 114, a: 6 });
+    expect(range!.surahs).toEqual(span(78, 114));
+  });
+
+  it('Juz 29 pilih 1 surat awal (Al-Qalam 68) & kosongkan surat akhir memakai surat terakhir Juz 29 (77)', () => {
+    const surahs29 = surahsInJuz(29, testIndex).map((s) => s.n);
+    expect(surahs29[0]).toBe(67);
+    expect(surahs29[surahs29.length - 1]).toBe(77);
+
+    const range = resolveRange(
+      { category: 'custom', juz: 29, endJuz: 29, startSurah: 68, portion: 'full' },
+      testIndex,
+    );
+    expect(range).not.toBeNull();
+    expect(range!.start).toEqual({ s: 68, a: 1 });
+    expect(range!.end).toEqual({ s: 77, a: 50 });
+    expect(range!.surahs).toEqual(span(68, 77));
+  });
+
+  it('lintas Juz 29 -> Juz 30 menggabungkan rentang kedua juz dengan benar', () => {
+    const range = resolveRange(
+      { category: 'custom', juz: 29, endJuz: 30, startSurah: 75, endSurah: 80, portion: 'full' },
+      testIndex,
+    );
+    expect(range).not.toBeNull();
+    expect(range!.start).toEqual({ s: 75, a: 1 });
+    expect(range!.end).toEqual({ s: 80, a: 42 });
+    expect(range!.surahs).toEqual(span(75, 80));
+  });
+
+  it('menolak rentang kosong atau tidak valid (Juz Akhir < Juz Awal)', () => {
+    const invalid = resolveRange(
+      { category: 'custom', juz: 30, endJuz: 29, portion: 'full' },
+      testIndex,
+    );
+    expect(invalid).toBeNull();
   });
 });

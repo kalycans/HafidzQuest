@@ -25,9 +25,25 @@ export const AL_INSYIQAQ = 84;
 export const AL_BURUJ = 85;
 
 export function portionsForCategory(category: Category): Portion[] {
-  return category === 'juz30'
-    ? ['1/8', '1/4', '1/2_awal', '1/2_akhir', 'full']
-    : ['1/8', '1/4', '1/2_awal', 'full'];
+  if (category === 'juz30') return ['1/8', '1/4', '1/2_awal', '1/2_akhir', 'full'];
+  if (category === 'custom') return ['full'];
+  return ['1/8', '1/4', '1/2_awal', 'full'];
+}
+
+/** Mengambil 8 rub' pembentuk Juz j (1..30). */
+export function rubsForJuz(juz: number, index: QuranIndex): RubInfo[] {
+  if (!Number.isInteger(juz) || juz < 1 || juz > 30) return [];
+  const base = (juz - 1) * 8 + 1;
+  return index.rubs.filter((r) => r.rub >= base && r.rub <= base + 7).sort((x, y) => x.rub - y.rub);
+}
+
+/** Daftar surat yang seluruhnya atau sebagian berada di dalam Juz j (termasuk surat lintas juz). */
+export function surahsInJuz(juz: number, index: QuranIndex): SurahMeta[] {
+  const rubs = rubsForJuz(juz, index);
+  if (rubs.length === 0) return [];
+  const firstSurah = rubs[0].start[0];
+  const lastSurah = rubs[rubs.length - 1].end[0];
+  return index.surahs.filter((s) => s.n >= firstSurah && s.n <= lastSurah);
 }
 
 export function isValidSelection(selection: RangeSelection): boolean {
@@ -37,6 +53,16 @@ export function isValidSelection(selection: RangeSelection): boolean {
     if (juz !== JUZ_30) return false;
   } else if (category === 'juz_lain') {
     if (juz < 1 || juz > 29) return false;
+  } else if (category === 'custom') {
+    if (juz < 1 || juz > 30) return false;
+    const endJuz = selection.endJuz ?? juz;
+    if (!Number.isInteger(endJuz) || endJuz < juz || endJuz > 30) return false;
+    if (selection.startSurah !== undefined && (!Number.isInteger(selection.startSurah) || selection.startSurah < 1 || selection.startSurah > LAST_SURAH)) {
+      return false;
+    }
+    if (selection.endSurah !== undefined && (!Number.isInteger(selection.endSurah) || selection.endSurah < 1 || selection.endSurah > LAST_SURAH)) {
+      return false;
+    }
   } else {
     return false;
   }
@@ -101,6 +127,72 @@ function surahSpanForJuz30(portion: Portion): [number, number] | null {
 
 export function resolveRange(selection: RangeSelection, index: QuranIndex): ResolvedRange | null {
   if (!isValidSelection(selection)) return null;
+
+  if (selection.category === 'custom') {
+    const startJuz = selection.juz;
+    const endJuz = selection.endJuz ?? startJuz;
+    const startRubs = rubsForJuz(startJuz, index);
+    const endRubs = rubsForJuz(endJuz, index);
+    if (startRubs.length === 0 || endRubs.length === 0) return null;
+
+    const validStartSurahs = surahsInJuz(startJuz, index);
+    const validEndSurahs = surahsInJuz(endJuz, index);
+
+    const firstStartRub = startRubs[0];
+    const lastEndRub = endRubs[endRubs.length - 1];
+
+    let start: { s: number; a: number };
+    if (selection.startSurah !== undefined) {
+      if (!validStartSurahs.some((m) => m.n === selection.startSurah)) return null;
+      start =
+        selection.startSurah === firstStartRub.start[0]
+          ? { s: firstStartRub.start[0], a: firstStartRub.start[1] }
+          : { s: selection.startSurah, a: 1 };
+    } else {
+      start = { s: firstStartRub.start[0], a: firstStartRub.start[1] };
+    }
+
+    let end: { s: number; a: number };
+    if (selection.endSurah !== undefined) {
+      if (!validEndSurahs.some((m) => m.n === selection.endSurah)) return null;
+      const endMeta = surahMeta(index, selection.endSurah);
+      if (!endMeta) return null;
+      end =
+        selection.endSurah === lastEndRub.end[0]
+          ? { s: lastEndRub.end[0], a: lastEndRub.end[1] }
+          : { s: selection.endSurah, a: endMeta.count };
+    } else {
+      end = { s: lastEndRub.end[0], a: lastEndRub.end[1] };
+    }
+
+    if (start.s > end.s || (start.s === end.s && start.a > end.a)) return null;
+
+    const surahs: number[] = [];
+    let ayahCount = 0;
+    for (let s = start.s; s <= end.s; s++) {
+      const meta = surahMeta(index, s);
+      if (!meta) return null;
+      surahs.push(s);
+      const fromA = s === start.s ? start.a : 1;
+      const toA = s === end.s ? end.a : meta.count;
+      ayahCount += Math.max(0, toA - fromA + 1);
+    }
+
+    const rubs = index.rubs
+      .filter((r) => r.rub >= startRubs[0].rub && r.rub <= endRubs[endRubs.length - 1].rub)
+      .sort((x, y) => x.rub - y.rub);
+
+    return {
+      selection,
+      rubs,
+      surahs,
+      start,
+      end,
+      ayahCount,
+      bySurah: selection.startSurah !== undefined || selection.endSurah !== undefined,
+      contains: (s, a) => ayahInRange(start, end, s, a),
+    };
+  }
 
   if (selection.category === 'juz30') {
     const span = surahSpanForJuz30(selection.portion);

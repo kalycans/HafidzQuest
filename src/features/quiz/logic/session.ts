@@ -266,10 +266,14 @@ export function bankKeyFor(args: {
   isChallenge: boolean;
 }): string {
   const s = args.selection;
+  const rangePart =
+    s.category === 'custom'
+      ? `custom:${s.juz}-${s.endJuz ?? s.juz}:${s.startSurah ?? 'all'}-${s.endSurah ?? 'all'}`
+      : `${s.category}:${s.juz}:${s.portion}`;
   return [
     args.profileId,
     args.mode,
-    `${s.category}:${s.juz}:${s.portion}`,
+    rangePart,
     `opt${args.optionCount}`,
     args.isChallenge ? 'challenge' : 'normal',
   ].join('|');
