@@ -100,7 +100,7 @@ export function GenqupaLoginPage() {
                 <div className="relative flex items-center">
                   <AppIcon
                     name="person"
-                    className="pointer-events-none absolute left-4 h-[22px] w-[22px] text-on-surface-variant"
+                    className="pointer-events-none absolute left-4 h-5.5 w-5.5 text-on-surface-variant"
                   />
                   <input
                     id="genqupa-identifier"
@@ -129,7 +129,7 @@ export function GenqupaLoginPage() {
                 <div className="relative flex items-center">
                   <AppIcon
                     name="pin"
-                    className="pointer-events-none absolute left-4 h-[22px] w-[22px] text-on-surface-variant"
+                    className="pointer-events-none absolute left-4 h-5.5 w-5.5 text-on-surface-variant"
                   />
                   <input
                     id="genqupa-pin"

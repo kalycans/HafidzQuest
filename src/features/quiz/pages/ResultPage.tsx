@@ -217,7 +217,7 @@ function ResultScreen({ session, studentName, replaying, replayError, onReplay }
               <LitLantern size={46} />
             </div>
             <div className="ink-border inline-flex items-center gap-gutter-xs rounded-full bg-highlight px-gutter-md py-gutter-xs text-on-highlight">
-              <AppIcon name="lightbulb" className="h-[18px] w-[18px]" />
+              <AppIcon name="lightbulb" className="h-4.5 w-4.5" />
               <span className="font-label text-label-md">Lentera menyala!</span>
             </div>
             <div className="flex flex-col items-center gap-gutter-xs">
@@ -328,7 +328,7 @@ function RepeatItemCard({ item, playing, onPlay }: RepeatItemCardProps) {
             key={`${item.question.key}:${index}`}
             arab={line.arab}
             glyph={line.glyph}
-            className="ayah w-full break-words"
+            className="ayah w-full wrap-break-word"
           />
         ))}
         {content.note ? (
