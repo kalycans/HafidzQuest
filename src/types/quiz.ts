@@ -4,7 +4,10 @@ import type { AyahRef, GlyphRun } from './quran';
 
 export type QuizMode = 'sambung_ayat' | 'sambung_surat' | 'tebak_surat';
 export type Category = 'juz30' | 'juz_lain';
-export type Portion = '1/8' | '1/4' | '1/2_awal' | '1/2_akhir' | 'full';
+export type StandardPortion = '1/8' | '1/4' | '1/2_awal' | '1/2_akhir' | 'full';
+/** Rentang surat utuh, mis. `surat:78-84` = QS. 78 sampai QS. 84. */
+export type SurahRangePortion = `surat:${number}-${number}`;
+export type Portion = StandardPortion | SurahRangePortion;
 
 export interface RangeSelection {
   category: Category;

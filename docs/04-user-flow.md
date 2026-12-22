@@ -39,8 +39,8 @@ flowchart TD
     E["Beranda"]
     E --> F["Pilih Mode<br/>Sambung Ayat / Sambung Surat / Tebak Nama Surat"]
     F --> G{"Kategori?"}
-    G -->|Juz 30| H["Pilih porsi<br/>1/8, 1/4, 1/2 awal, 1/2 akhir, full"]
-    G -->|Juz 1-29| I["Pilih nomor juz lalu porsi<br/>1/8, 1/4, 1/2, full"]
+    G -->|Juz 30| H["Pilih surat<br/>Full atau rentang surat"]
+    G -->|Juz 1-29| I["Pilih nomor juz lalu surat<br/>Full atau rentang surat"]
     H --> Q["Pilih jumlah soal<br/>10, 20, 30, atau 50"]
     I --> Q
     Q --> R["Ambil soal acak<br/>dari bank soal"]

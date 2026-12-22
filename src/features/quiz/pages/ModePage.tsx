@@ -48,7 +48,7 @@ const OFFSET_CLASS = {
 /** Rentang yang dipakai untuk menilai ketersediaan mode: ingatan terakhir atau bawaan pemula. */
 function availabilitySelection(last: RangeSelection | undefined): { selection: RangeSelection; isRemembered: boolean } {
   if (last && isValidSelection(last)) return { selection: last, isRemembered: true };
-  return { selection: { category: 'juz30', juz: 30, portion: '1/2_akhir' }, isRemembered: false };
+  return { selection: { category: 'juz30', juz: 30, portion: 'full' }, isRemembered: false };
 }
 
 /** H-04 Pilih Mode: tiga kartu miring bertumpuk dengan pengait; mode nonaktif diberi alasan. */

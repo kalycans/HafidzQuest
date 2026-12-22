@@ -24,8 +24,9 @@ Bentuk respons: `{ code, message, data: { nomor, namaLatin, jumlahAyat, audioFul
 
 ## Data acuan (dibuat oleh script saat build)
 - Batas rub' dari `hizbQuarter`, tidak diketik manual (BR-13). Juz j mencakup rub' `(j-1)*8+1` s.d. `j*8`.
-- Juz 30: 1/8 = rub' 240; 1/4 = rub' 239-240; 1/2 awal = surat 78-84; 1/2 akhir = surat 85-114; full = 78-114.
-- Juz 1-29: 1/8 = rub' pertama; 1/4 = dua pertama; 1/2 = empat pertama; full = seluruh juz.
+- Juz 30: full = surat 78-114; rentang surat (`surat:<awal>-<akhir>`) memakai surat utuh di antara 78-114.
+- Juz 1-29: full = seluruh juz; rentang surat memakai surat utuh dari surat awal sampai akhir yang ada di juz itu.
+- Porsi lama (`1/8`, `1/4`, `1/2_awal`, `1/2_akhir`) tetap dibaca untuk riwayat dan pilihan terakhir yang sudah tersimpan.
 - Daftar ayat dengan teks yang persis sama di lebih dari satu tempat (BR-05), dihitung dari seluruh Al-Qur'an.
 
 ## Basmalah (BR-06)

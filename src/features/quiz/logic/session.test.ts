@@ -19,6 +19,7 @@ import {
   summarizeSession,
 } from './session';
 import { fullSource, juz30, makeBank } from './testUtils';
+import { surahRangePortion } from '../../../lib/surahRange';
 
 function realQuestions(count: number, seed = 1): Question[] {
   const all = buildQuestionBank({
@@ -595,6 +596,9 @@ describe('kunci bank', () => {
     expect(bankKeyFor({ ...base, mode: 'sambung_surat' })).not.toBe(key);
     expect(bankKeyFor({ ...base, selection: juz30('1/4') })).not.toBe(key);
     expect(bankKeyFor({ ...base, selection: { category: 'juz_lain', juz: 30, portion: '1/8' } })).not.toBe(key);
+    expect(
+      bankKeyFor({ ...base, selection: juz30(surahRangePortion(78, 84)) }),
+    ).toBe('profil-1|sambung_ayat|juz30:30:surat:78-84|opt4|normal');
     expect(bankKeyFor({ ...base, optionCount: 3 })).not.toBe(key);
     expect(bankKeyFor({ ...base, isChallenge: true })).toBe('profil-1|sambung_ayat|juz30:30:1/8|opt4|challenge');
   });

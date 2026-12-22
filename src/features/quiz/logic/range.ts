@@ -6,7 +6,9 @@ import type {
   Portion,
   QuizMode,
   RangeSelection,
+  StandardPortion,
 } from '../../../types/quiz';
+import { parseSurahRangePortion } from '../../../lib/surahRange';
 
 // Rentang hafalan dan syarat mode (FR-04, FR-07, FR-08, FR-30, BR-13, BR-14, BR-16, AC-04, AC-16, AC-20).
 // Batas rub' dan hizb berasal dari metadata mushaf (QuranIndex.rubs), tidak diketik manual.
@@ -24,7 +26,8 @@ export const AN_NABA = 78;
 export const AL_INSYIQAQ = 84;
 export const AL_BURUJ = 85;
 
-export function portionsForCategory(category: Category): Portion[] {
+/** Pilihan porsi lama; tetap diterima agar riwayat dan pilihan terakhir tetap terbaca. */
+export function portionsForCategory(category: Category): StandardPortion[] {
   return category === 'juz30'
     ? ['1/8', '1/4', '1/2_awal', '1/2_akhir', 'full']
     : ['1/8', '1/4', '1/2_awal', 'full'];
@@ -40,7 +43,13 @@ export function isValidSelection(selection: RangeSelection): boolean {
   } else {
     return false;
   }
-  return portionsForCategory(category).includes(portion);
+  if (portionsForCategory(category).includes(portion as StandardPortion)) return true;
+  const surahRange = parseSurahRangePortion(portion);
+  if (!surahRange) return false;
+  if (category === 'juz30') {
+    return surahRange.from >= AN_NABA && surahRange.to <= LAST_SURAH;
+  }
+  return true;
 }
 
 export function surahMeta(index: QuranIndex, s: number): SurahMeta | undefined {
@@ -50,16 +59,48 @@ export function surahMeta(index: QuranIndex, s: number): SurahMeta | undefined {
 
 export interface ResolvedRange {
   selection: RangeSelection;
-  /** Rub' yang membentuk rentang; kosong untuk rentang per surat (Juz 30 1/2 dan Full). */
+  /** Rub' yang membentuk rentang; kosong untuk rentang per surat. */
   rubs: RubInfo[];
   /** Nomor surat yang ayatnya ada di dalam rentang, urut naik. */
   surahs: number[];
   start: { s: number; a: number };
   end: { s: number; a: number };
   ayahCount: number;
-  /** true bila rentang ditentukan per surat (Juz 30 1/2 Awal, 1/2 Akhir, Full). */
+  /** true bila rentang ditentukan per surat utuh. */
   bySurah: boolean;
   contains(s: number, a: number): boolean;
+}
+
+export interface SurahScope {
+  first: number;
+  last: number;
+  surahs: number[];
+}
+
+/** Rentang surat yang bisa dipilih untuk kategori dan juz tertentu. */
+export function surahScope(category: Category, juz: number, index: QuranIndex): SurahScope | null {
+  if (!Number.isInteger(juz)) return null;
+  let first: number;
+  let last: number;
+  if (category === 'juz30') {
+    if (juz !== JUZ_30) return null;
+    first = AN_NABA;
+    last = LAST_SURAH;
+  } else if (category === 'juz_lain') {
+    if (juz < 1 || juz > 29) return null;
+    const rubs = index.rubs.filter((r) => r.juz === juz);
+    if (rubs.length === 0) return null;
+    first = Math.min(...rubs.map((r) => r.start[0]));
+    last = Math.max(...rubs.map((r) => r.end[0]));
+  } else {
+    return null;
+  }
+  const surahs: number[] = [];
+  for (let s = first; s <= last; s++) {
+    if (!surahMeta(index, s)) return null;
+    surahs.push(s);
+  }
+  return { first, last, surahs };
 }
 
 function ayahInRange(start: { s: number; a: number }, end: { s: number; a: number }, s: number, a: number) {
@@ -69,9 +110,10 @@ function ayahInRange(start: { s: number; a: number }, end: { s: number; a: numbe
   return true;
 }
 
-/** Daftar rub' untuk pilihan porsi. Kosong untuk porsi per surat Juz 30. */
+/** Daftar rub' untuk pilihan porsi. Kosong untuk rentang surat. */
 export function rubsForSelection(selection: RangeSelection, index: QuranIndex): RubInfo[] {
   if (!isValidSelection(selection)) return [];
+  if (parseSurahRangePortion(selection.portion)) return [];
   if (selection.category === 'juz30') {
     // 1/8 Juz 30 = 1 rub' terakhir, dihitung dari An-Nas ke belakang; 1/4 = 2 rub' terakhir.
     const firstRub =
@@ -99,33 +141,46 @@ function surahSpanForJuz30(portion: Portion): [number, number] | null {
   return null;
 }
 
+function resolveSurahSpan(
+  selection: RangeSelection,
+  from: number,
+  to: number,
+  index: QuranIndex,
+): ResolvedRange | null {
+  const surahs: number[] = [];
+  let ayahCount = 0;
+  for (let s = from; s <= to; s++) {
+    const meta = surahMeta(index, s);
+    if (!meta) return null;
+    surahs.push(s);
+    ayahCount += meta.count;
+  }
+  const endMeta = surahMeta(index, to)!;
+  return {
+    selection,
+    rubs: [],
+    surahs,
+    start: { s: from, a: 1 },
+    end: { s: to, a: endMeta.count },
+    ayahCount,
+    bySurah: true,
+    contains: (s, a) => s >= from && s <= to && a >= 1 && a <= (surahMeta(index, s)?.count ?? 0),
+  };
+}
+
 export function resolveRange(selection: RangeSelection, index: QuranIndex): ResolvedRange | null {
   if (!isValidSelection(selection)) return null;
 
+  const surahRange = parseSurahRangePortion(selection.portion);
+  if (surahRange) {
+    const scope = surahScope(selection.category, selection.juz, index);
+    if (!scope || surahRange.from < scope.first || surahRange.to > scope.last) return null;
+    return resolveSurahSpan(selection, surahRange.from, surahRange.to, index);
+  }
+
   if (selection.category === 'juz30') {
     const span = surahSpanForJuz30(selection.portion);
-    if (span) {
-      const [from, to] = span;
-      const surahs: number[] = [];
-      let ayahCount = 0;
-      for (let s = from; s <= to; s++) {
-        const meta = surahMeta(index, s);
-        if (!meta) return null;
-        surahs.push(s);
-        ayahCount += meta.count;
-      }
-      const endMeta = surahMeta(index, to)!;
-      return {
-        selection,
-        rubs: [],
-        surahs,
-        start: { s: from, a: 1 },
-        end: { s: to, a: endMeta.count },
-        ayahCount,
-        bySurah: true,
-        contains: (s, a) => s >= from && s <= to && a >= 1 && a <= (surahMeta(index, s)?.count ?? 0),
-      };
-    }
+    if (span) return resolveSurahSpan(selection, span[0], span[1], index);
   }
 
   const rubs = rubsForSelection(selection, index);
@@ -218,7 +273,7 @@ export function modeAvailability(
     if (endings.length === 0) {
       return {
         enabled: false,
-        reason: 'Rentang ini belum memuat akhir surat. Pilih rentang atau porsi lain.',
+        reason: 'Belum ada akhir surat yang bisa ditanyakan di rentang ini. Pilih rentang surat lain.',
       };
     }
     return { enabled: true };
