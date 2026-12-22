@@ -72,17 +72,12 @@ export function useAudioPlayer() {
     audio.pause();
   }, []);
 
-  const toggle = useCallback((source: AudioSource) => {
+  const play = useCallback((source: AudioSource) => {
     const audio = audioRef.current;
     if (!audio) return;
     const urls = source.urls.filter((url) => typeof url === 'string' && url.length > 0);
     if (urls.length === 0) return;
     setError(null);
-
-    if (activeKeyRef.current === source.key) {
-      stop();
-      return;
-    }
 
     audio.pause();
     activeKeyRef.current = source.key;
@@ -92,16 +87,30 @@ export function useAudioPlayer() {
     audio.currentTime = 0;
     const promise = audio.play();
     if (promise && typeof promise.catch === 'function') {
-      promise.catch(() => {
+      promise.catch((err: unknown) => {
         queueRef.current = [];
         activeKeyRef.current = null;
         setPlayingKey(null);
-        setError('Audio gagal diputar. Periksa koneksi lalu coba lagi.');
+        const name = err && typeof err === 'object' && 'name' in err ? String(err.name) : '';
+        if (name !== 'NotAllowedError') {
+          setError('Audio gagal diputar. Periksa koneksi lalu coba lagi.');
+        }
       });
     }
-  }, [stop]);
+  }, []);
+
+  const toggle = useCallback(
+    (source: AudioSource) => {
+      if (activeKeyRef.current === source.key) {
+        stop();
+        return;
+      }
+      play(source);
+    },
+    [play, stop],
+  );
 
   const clearError = useCallback(() => setError(null), []);
 
-  return { playingKey, error, toggle, stop, clearError };
+  return { playingKey, error, play, toggle, stop, clearError };
 }

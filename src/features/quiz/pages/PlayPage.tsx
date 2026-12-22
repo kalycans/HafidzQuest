@@ -1,3 +1,5 @@
+import { CheckCircle2, Volume2, VolumeX, XCircle } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { PageBody, PageShell } from '../../../app/PageShell';
 import { AyahText } from '../../../components/AyahText';
@@ -6,6 +8,13 @@ import { Button } from '../../../components/Button';
 import { LoadingState, ErrorState } from '../../../components/States';
 import { useAudioPlayer } from '../../../components/useAudioPlayer';
 import { modeInstruction, modeLabel } from '../../../lib/quizLabels';
+import {
+  isSfxMuted,
+  playBellSfx,
+  playCorrectSfx,
+  playWrongSfx,
+  setSfxMuted,
+} from '../../../utils/quizSfx';
 import { AnswerOptionRow } from '../components/AnswerOptionRow';
 import { ProgressHeader } from '../components/ProgressHeader';
 import { usePlaySession } from '../hooks/usePlaySession';
@@ -84,6 +93,74 @@ interface PlayScreenProps {
 function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayScreenProps) {
   const audio = useAudioPlayer();
   const question = currentQuestion(session);
+  const [sfxMuted, setSfxMutedState] = useState(() => isSfxMuted());
+  const [idleStep, setIdleStep] = useState<0 | 1>(0);
+  const triggeredQuestionRef = useRef<string | null>(null);
+  const shouldAutoPlayNextRef = useRef(false);
+  const startBellPlayedRef = useRef<string | null>(null);
+
+  const currentQuestionKey = question?.key ?? '';
+  const currentPromptUrls = question ? question.prompt.map((p) => p.audio) : [];
+  const isAnswered = isCurrentAnswered(session);
+  const isTimedOut = currentAnswer(session)?.selectedKey === '__timeout__';
+
+  // Bel 4 kali saat sesi baru dimulai (Mulai / Persiapan).
+  useEffect(() => {
+    if (
+      session.currentIndex === 0 &&
+      session.answers.length === 0 &&
+      startBellPlayedRef.current !== session.id
+    ) {
+      startBellPlayedRef.current = session.id;
+      playBellSfx(4);
+    }
+  }, [session.id, session.currentIndex, session.answers.length]);
+
+  useEffect(() => {
+    setIdleStep(0);
+    if (!currentQuestionKey || !shouldAutoPlayNextRef.current) return;
+    shouldAutoPlayNextRef.current = false;
+    audio.play({ key: PROMPT_AUDIO_KEY, urls: currentPromptUrls });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentQuestionKey]);
+
+  // Tahap 1 (10 detik tanpa jawaban): bacakan ulang audio soal.
+  // Tahap 2 (20 detik total tanpa jawaban setelah dibaca ulang): anggap tawaqquf,
+  // bunyikan Bel 2 kali (Ganti Soal), tampilkan silang merah, lalu lanjut ke soal berikutnya.
+  useEffect(() => {
+    if (!currentQuestionKey || isAnswered || audio.playingKey !== null) return;
+    const timer = window.setTimeout(() => {
+      if (idleStep === 0) {
+        setIdleStep(1);
+        audio.play({ key: PROMPT_AUDIO_KEY, urls: currentPromptUrls });
+        return;
+      }
+      if (triggeredQuestionRef.current === currentQuestionKey) return;
+      triggeredQuestionRef.current = currentQuestionKey;
+      audio.stop();
+      playBellSfx(2);
+      onChoose('__timeout__');
+    }, 10_000);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentQuestionKey, isAnswered, audio.playingKey, idleStep]);
+
+  // Setelah tawaqquf (Bel 2x + silang merah), lanjut otomatis ke soal berikutnya
+  // (atau bunyikan Bel 3x jika soal terakhir selesai).
+  useEffect(() => {
+    if (!isTimedOut) return;
+    const timer = window.setTimeout(() => {
+      if (isLastQuestion(session)) {
+        playBellSfx(3);
+      } else {
+        shouldAutoPlayNextRef.current = true;
+      }
+      audio.stop();
+      onNext();
+    }, 1_800);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isTimedOut, currentQuestionKey]);
 
   if (!question) {
     return (
@@ -109,9 +186,35 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
 
   const labelBefore = questionLabelBeforeAnswer(question);
   const labelShown = answered ? questionLabelAfterAnswer(question) : labelBefore;
-  const promptUrls = question.prompt.map((p) => p.audio);
-  const promptPlaying = audio.playingKey === PROMPT_AUDIO_KEY;
   const afterCorrect = question.afterCorrect;
+
+  const handleToggleSfx = () => {
+    const next = !sfxMuted;
+    setSfxMuted(next);
+    setSfxMutedState(next);
+  };
+
+  const handleChooseOption = (optionKey: string) => {
+    if (answered || triggeredQuestionRef.current === question.key) return;
+    triggeredQuestionRef.current = question.key;
+    audio.stop();
+    if (optionKey === question.correctKey) {
+      playCorrectSfx();
+    } else {
+      playWrongSfx();
+    }
+    onChoose(optionKey);
+  };
+
+  const handleNextQuestion = () => {
+    if (last) {
+      playBellSfx(3);
+    } else {
+      shouldAutoPlayNextRef.current = true;
+    }
+    audio.stop();
+    onNext();
+  };
 
   return (
     <PageShell>
@@ -171,25 +274,31 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
                   </span>
                 </div>
               ) : null}
-
-              <button
-                type="button"
-                onClick={() => audio.toggle({ key: PROMPT_AUDIO_KEY, urls: promptUrls })}
-                aria-pressed={promptPlaying}
-                className="press ink-border ink-stack-shadow inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-highlight px-6 py-3 font-label text-label-lg text-on-highlight"
-              >
-                <span className="material-symbols-outlined text-[22px] leading-none" aria-hidden="true">
-                  {promptPlaying ? 'stop' : 'volume_up'}
-                </span>
-                <span>{promptPlaying ? 'Hentikan audio' : 'Putar audio'}</span>
-              </button>
             </article>
           </div>
         </section>
 
         {/* Pilihan jawaban satu kolom; huruf di kanan mengikuti arah baca Arab */}
         <main className="flex flex-col gap-gutter-md">
-          <h2 className="font-label text-label-md text-on-surface-variant">{modeInstruction(session.mode)}</h2>
+          <div className="flex items-center justify-between gap-gutter-sm">
+            <h2 className="font-label text-label-md text-on-surface-variant">
+              {modeInstruction(session.mode)}
+            </h2>
+            <button
+              type="button"
+              onClick={handleToggleSfx}
+              aria-label={sfxMuted ? 'Nyalakan efek suara' : 'Matikan efek suara'}
+              aria-pressed={!sfxMuted}
+              className="ink-border inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-surface px-gutter-md py-1 font-label text-label-md text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface"
+            >
+              {sfxMuted ? (
+                <VolumeX className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Volume2 className="h-4 w-4 text-primary" aria-hidden="true" />
+              )}
+              <span>{sfxMuted ? 'SFX Mati' : 'SFX Aktif'}</span>
+            </button>
+          </div>
           <div className="flex flex-col gap-gutter-md" role="group" aria-label="Pilihan jawaban">
             {question.options.map((option, index) => {
               const letter = LETTERS[index] ?? '?';
@@ -207,7 +316,7 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
                   onPlay={() => {
                     if (option.audio) audio.toggle({ key, urls: [option.audio] });
                   }}
-                  onChoose={() => onChoose(option.key)}
+                  onChoose={() => handleChooseOption(option.key)}
                 />
               );
             })}
@@ -223,33 +332,43 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
         {answered ? (
           <footer className="mt-auto flex flex-col gap-gutter-sm pb-gutter-sm pt-gutter-xs">
             {actionError ? (
-              <p role="alert" className="ink-border rounded-card bg-pink-surface px-gutter-md py-gutter-sm text-center font-body text-body-md text-error">
+              <p role="alert" className="ink-border rounded-card bg-rose-50 px-gutter-md py-gutter-sm text-center font-body text-body-md text-rose-700">
                 {actionError}
               </p>
             ) : null}
             <div
               role="status"
               aria-live="polite"
-              className={`ink-border flex items-center justify-center gap-gutter-sm rounded-full px-gutter-lg py-gutter-sm ${
-                isCorrect ? 'bg-mint-surface text-on-mint-surface' : 'bg-pink-surface text-on-pink-surface'
+              className={`flex items-center justify-center gap-gutter-sm rounded-full border-2 px-gutter-lg py-gutter-sm ${
+                isCorrect
+                  ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                  : 'border-rose-600 bg-rose-50 text-rose-800'
               }`}
             >
-              <span
-                className={`material-symbols-outlined text-[24px] leading-none ${isCorrect ? 'text-success' : 'text-error'}`}
-                aria-hidden="true"
-              >
-                {isCorrect ? 'check_circle' : 'cancel'}
-              </span>
+              {isCorrect ? (
+                <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-600" aria-hidden="true" />
+              ) : (
+                <XCircle
+                  className={`shrink-0 text-rose-600 ${
+                    isTimedOut ? 'animate-hq-shake h-12 w-12' : 'h-6 w-6'
+                  }`}
+                  aria-hidden="true"
+                />
+              )}
               <span className="font-title text-title-md">
-                {isCorrect ? 'MasyaAllah, tepat sekali!' : 'Belum tepat, yuk coba lagi'}
+                {isCorrect
+                  ? 'MasyaAllah, tepat sekali!'
+                  : isTimedOut
+                    ? 'Tawaqquf — Ganti ke soal berikutnya...'
+                    : 'Belum tepat, perhatikan jawaban yang benar'}
               </span>
             </div>
-            <Button onClick={onNext} disabled={advancing} icon={last ? 'flag' : 'arrow_forward'}>
+            <Button onClick={handleNextQuestion} disabled={advancing} icon={last ? 'flag' : 'arrow_forward'}>
               {advancing ? 'Menyimpan...' : last ? 'Lihat hasil' : 'Lanjut'}
             </Button>
           </footer>
         ) : actionError ? (
-          <p role="alert" className="ink-border rounded-card bg-pink-surface px-gutter-md py-gutter-sm text-center font-body text-body-md text-error">
+          <p role="alert" className="ink-border rounded-card bg-rose-50 px-gutter-md py-gutter-sm text-center font-body text-body-md text-rose-700">
             {actionError}
           </p>
         ) : null}

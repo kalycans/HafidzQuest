@@ -1,3 +1,4 @@
+import { CheckCircle2, XCircle } from 'lucide-react';
 import { AyahText } from '../../../components/AyahText';
 import type { Option } from '../../../types/quiz';
 
@@ -56,7 +57,8 @@ function OptionAudioButton({ letter, playing, muted, onPlay }: AudioButtonProps)
 /**
  * Satu baris pilihan jawaban. Sebelum menjawab, tombol audio (bila ada) terpisah
  * dari tombol memilih; teks ayat RTL dan huruf pilihan ada di kanan.
- * Setelah menjawab, status benar/salah ditandai ikon + warna + teks pembaca layar.
+ * Setelah menjawab, ikon ceklist hijau / silang merah besar (48px) tampil di slot
+ * badge status kanan tanpa menumpuk di atas tombol audio atau teks Arab.
  */
 export function AnswerOptionRow({
   option,
@@ -73,20 +75,14 @@ export function AnswerOptionRow({
   const hasAudio = Boolean(option.audio);
 
   const rowTone = !answered
-    ? 'bg-surface'
+    ? 'ink-border bg-surface'
     : isCorrectOption
-      ? 'bg-mint-surface ink-stack-shadow-sm'
+      ? 'border-2 border-emerald-600 bg-emerald-50 ink-stack-shadow-sm'
       : isWrongSelected
-        ? 'bg-pink-surface'
-        : 'bg-surface';
+        ? 'border-2 border-rose-600 bg-rose-50'
+        : 'ink-border bg-surface opacity-75';
 
-  const badgeTone = !answered
-    ? 'bg-mint-surface text-on-mint-surface'
-    : isCorrectOption
-      ? 'bg-primary text-on-primary'
-      : isWrongSelected
-        ? 'bg-accent text-on-accent'
-        : 'bg-surface text-on-surface';
+  const badgeTone = 'bg-mint-surface text-on-mint-surface';
 
   const statusText = !answered
     ? ''
@@ -98,7 +94,7 @@ export function AnswerOptionRow({
 
   if (!answered) {
     return (
-      <div className={`ink-border flex min-h-14 w-full items-center gap-gutter-sm rounded-card p-1.5 ${rowTone}`}>
+      <div className={`flex min-h-14 w-full items-center gap-gutter-sm rounded-card p-1.5 ${rowTone}`}>
         {hasAudio ? (
           <OptionAudioButton letter={letter} playing={playing} muted={false} onPlay={onPlay} />
         ) : (
@@ -128,51 +124,45 @@ export function AnswerOptionRow({
   }
 
   return (
-    <div className={`ink-border flex min-h-14 w-full items-center gap-gutter-sm rounded-card p-1.5 ${rowTone}`}>
+    <div className={`flex min-h-14 w-full items-center gap-gutter-sm rounded-card p-1.5 ${rowTone}`}>
+      {/* Tombol audio tetap bersih tanpa ikon bertumpuk di atasnya */}
       {hasAudio ? (
-        <span className="relative inline-flex shrink-0">
-          <OptionAudioButton letter={letter} playing={playing} muted={mutedAudio} onPlay={onPlay} />
-          {isCorrectOption || isWrongSelected ? (
-            <span
-              className={`ink-border absolute -right-1.5 -top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full ${
-                isCorrectOption ? 'bg-primary' : 'bg-accent'
-              }`}
-              aria-hidden="true"
-            >
-              <span
-                className={`material-symbols-outlined text-[16px] leading-none ${
-                  isCorrectOption ? 'text-on-primary' : 'text-on-accent'
-                }`}
-              >
-                {isCorrectOption ? 'check' : 'close'}
-              </span>
-            </span>
-          ) : null}
-        </span>
+        <OptionAudioButton letter={letter} playing={playing} muted={mutedAudio} onPlay={onPlay} />
       ) : (
         <span
-          className={`ink-border inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${
-            isCorrectOption ? 'bg-primary' : isWrongSelected ? 'bg-accent' : 'bg-yellow-surface'
-          }`}
+          className="ink-border inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-yellow-surface"
           aria-hidden="true"
         >
-          <span
-            className={`material-symbols-outlined text-[24px] leading-none ${
-              isCorrectOption ? 'text-on-primary' : isWrongSelected ? 'text-on-accent' : 'text-on-surface'
-            }`}
-          >
-            {isCorrectOption ? 'check' : isWrongSelected ? 'close' : 'menu_book'}
-          </span>
+          <span className="material-symbols-outlined text-[22px] leading-none text-on-surface">menu_book</span>
         </span>
       )}
+
       <div className="flex min-h-12 flex-1 items-center justify-between gap-gutter-md px-2 py-2">
         <OptionText option={option} />
-        <span
-          className={`ink-border inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-label text-label-lg ${badgeTone}`}
-          aria-hidden="true"
-        >
-          {letter}
-        </span>
+
+        {/* Slot badge status khusus di sisi kanan agar tidak menutupi teks Arab atau tombol audio */}
+        {isCorrectOption ? (
+          <span
+            className="animate-hq-pop inline-flex h-12 w-12 shrink-0 items-center justify-center"
+            aria-hidden="true"
+          >
+            <CheckCircle2 className="h-12 w-12 text-emerald-600" strokeWidth={2.5} />
+          </span>
+        ) : isWrongSelected ? (
+          <span
+            className="animate-hq-shake inline-flex h-12 w-12 shrink-0 items-center justify-center"
+            aria-hidden="true"
+          >
+            <XCircle className="h-12 w-12 text-rose-600" strokeWidth={2.5} />
+          </span>
+        ) : (
+          <span
+            className="ink-border inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface font-label text-label-lg text-on-surface-variant"
+            aria-hidden="true"
+          >
+            {letter}
+          </span>
+        )}
       </div>
       <span className="sr-only">{statusText}</span>
     </div>

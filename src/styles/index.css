@@ -199,6 +199,49 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
+  .animate-hq-pop {
+    animation: hq-pop-in 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .animate-hq-shake {
+    animation: hq-shake-pop 280ms ease-out forwards;
+  }
+}
+
+@keyframes hq-pop-in {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes hq-shake-pop {
+  0% {
+    transform: scale(0.6) translateX(0);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(1.06) translateX(-4px);
+    opacity: 1;
+  }
+  60% {
+    transform: scale(1.02) translateX(4px);
+  }
+  85% {
+    transform: scale(1) translateX(-2px);
+  }
+  100% {
+    transform: scale(1) translateX(0);
+  }
 }
 
 /* Reduced motion: matikan animasi dan efek geser. */
