@@ -7,14 +7,17 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { isSuffixedUsername } from '../lib/quizLabels';
 import type { Profile } from '../types/quiz';
 import {
   getActiveProfileId,
   getProfile,
   saveProfile,
   setActiveProfileId,
+  upsertGenqupaProfile,
 } from '../services/db/repository';
-import { syncPendingStudentSessions } from '../services/supabase/studentRpc';
+import { isSupabaseConfigured } from '../services/supabase/client';
+import { loginSantriByPin, syncPendingStudentSessions } from '../services/supabase/studentRpc';
 
 interface ProfileContextValue {
   /** Profil santri yang sedang aktif di perangkat ini. */
@@ -48,6 +51,28 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       const found = await getProfile(id);
       if (found) {
         setProfile(found);
+        const needsNameRefresh =
+          found.type === 'genqupa' &&
+          Boolean(found.pin) &&
+          ((!found.nickname && !found.namaPanggilan && !found.fullName) ||
+            isSuffixedUsername(found.nickname ?? found.namaPanggilan));
+
+        if (
+          needsNameRefresh &&
+          isSupabaseConfigured &&
+          typeof navigator !== 'undefined' &&
+          navigator.onLine &&
+          found.pin
+        ) {
+          void loginSantriByPin(found.nis || found.username, found.pin)
+            .then((identity) => upsertGenqupaProfile(identity, found.pin!))
+            .then((refreshed) => {
+              setProfile(refreshed);
+            })
+            .catch(() => {
+              // Tetap gunakan profil lokal jika refresh gagal
+            });
+        }
       } else {
         setActiveProfileId(null);
         setProfile(null);

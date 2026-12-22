@@ -7,7 +7,7 @@ import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { useProfile } from '../../../components/ProfileContext';
 import { StackedCard } from '../../../components/StackedCard';
 import { LoadingState } from '../../../components/States';
-import { formatDateId, initialOf } from '../../../lib/quizLabels';
+import { displayNameOf, formatDateId, initialOf } from '../../../lib/quizLabels';
 import { deleteProfileCascade } from '../../../services/db/repository';
 
 /** H-08 Profil: identitas santri, keluar profil, dan hapus profil beserta datanya (FR-03, FR-29). */
@@ -72,15 +72,21 @@ export function ProfilePage() {
               aria-hidden="true"
             >
               <span className="font-display text-display-lg-mobile text-on-yellow-surface">
-                {initialOf(profile.username)}
+                {initialOf(displayNameOf(profile))}
               </span>
             </div>
             <div className="flex max-w-full flex-col items-center gap-gutter-xs">
               <h2 className="break-words text-balance font-headline text-headline-lg text-on-surface">
-                {profile.username}
+                {displayNameOf(profile)}
               </h2>
+              {profile.type === 'genqupa' && profile.fullName && profile.fullName !== displayNameOf(profile) ? (
+                <p className="font-body text-body-md text-on-surface-variant">
+                  {profile.fullName}
+                  {profile.className ? ` · ${profile.className}` : ''}
+                </p>
+              ) : null}
               <span className="ink-border rounded-full bg-mint-surface px-gutter-md py-gutter-xs font-label text-label-md text-on-mint-surface">
-                {profile.type === 'genqupa' ? 'Santri Genqupa' : 'Santri Umum'}
+                {profile.type === 'genqupa' ? 'Santri GenQuPa' : 'Santri Umum'}
               </span>
             </div>
             <p className="text-pretty font-body text-body-md text-on-surface-variant">

@@ -154,6 +154,8 @@ export interface Profile {
   studentId?: string;
   nis?: string;
   fullName?: string;
+  nickname?: string;
+  namaPanggilan?: string;
   classId?: string;
   className?: string;
   /** Disimpan lokal di IndexedDB agar sesi offline dapat disinkronkan via RPC saat online. */

@@ -8,7 +8,7 @@ import { useProfile } from '../../../components/ProfileContext';
 import { StackedCard } from '../../../components/StackedCard';
 import { LoadingState } from '../../../components/States';
 import { useOnlineStatus } from '../../../components/useOnlineStatus';
-import { initialOf, modeLabel, selectionShort } from '../../../lib/quizLabels';
+import { displayNameOf, initialOf, modeLabel, selectionShort } from '../../../lib/quizLabels';
 import {
   UMUM_DAILY_QUOTA,
   findInProgressSession,
@@ -71,6 +71,7 @@ export function HomePage() {
 
   const today = toLocalDateString(new Date());
   const isUmum = profile.type === 'umum';
+  const displayName = displayNameOf(profile);
   const remainingQuota = getUmumRemainingQuota(profile, today);
   const lantern = computeLantern(profile.activeDates, today);
   const lanternTitle =
@@ -93,15 +94,15 @@ export function HomePage() {
           <div className="flex min-w-0 flex-col gap-gutter-xs">
             <span className="font-label text-label-md text-on-surface-variant">HafidzQuest</span>
             <h1 className="break-words text-balance font-headline text-headline-lg text-on-surface">
-              Assalamu'alaikum, {profile.username}
+              Assalamu&apos;alaikum, {displayName}
             </h1>
           </div>
           <div
-            className="ink-border inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pink-surface"
+            className="ink-border inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mint-surface"
             aria-hidden="true"
           >
-            <span className="font-headline text-headline-md text-on-pink-surface">
-              {initialOf(profile.username)}
+            <span className="font-headline text-headline-md text-on-mint-surface">
+              {initialOf(displayName)}
             </span>
           </div>
         </header>

@@ -98,8 +98,40 @@ export function formatDateId(iso: string | undefined): string {
   }
 }
 
-/** Inisial untuk avatar bulat: huruf pertama username. */
+/** Inisial untuk avatar bulat: huruf pertama nama tampil. */
 export function initialOf(name: string): string {
   const trimmed = name.trim();
   return trimmed ? Array.from(trimmed)[0].toUpperCase() : '?';
+}
+
+/** Mendeteksi format username bertanda suffix angka seperti `aira_0001`. */
+export function isSuffixedUsername(value: string | undefined | null): boolean {
+  if (!value) return false;
+  return /^[a-z0-9_]+_[0-9]{2,}$/i.test(value.trim());
+}
+
+/**
+ * Menentukan nama tampil santri:
+ * 1. namaPanggilan / nickname (bukan string kosong dan bukan format `*_0001`)
+ * 2. fallback ke fullName
+ * 3. fallback terakhir ke username
+ */
+export function displayNameOf(
+  profile: {
+    namaPanggilan?: string | null;
+    nickname?: string | null;
+    fullName?: string | null;
+    username: string;
+  } | null | undefined,
+): string {
+  if (!profile) return 'Santri';
+  const panggilan = (profile.namaPanggilan ?? profile.nickname ?? '').trim();
+  if (panggilan.length > 0 && !isSuffixedUsername(panggilan)) {
+    return panggilan;
+  }
+  const full = (profile.fullName ?? '').trim();
+  if (full.length > 0 && !isSuffixedUsername(full)) {
+    return full;
+  }
+  return profile.username;
 }
