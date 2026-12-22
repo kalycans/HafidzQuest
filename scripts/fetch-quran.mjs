@@ -114,7 +114,14 @@ async function fetchQpcV2Glyphs() {
         if (!Array.isArray(verse.words) || verse.words.length === 0) {
           throw new Error(`Kata QPC V2 tidak lengkap di ${verse.verse_key}`);
         }
-        const words = [...verse.words].sort((x, y) => x.position - y.position);
+        // Jangan sertakan glyph penanda akhir ayat (char_type_name "end") agar
+        // nomor ayat tidak tampil di soal maupun pilihan jawaban.
+        const words = [...verse.words]
+          .filter((word) => word.char_type_name !== 'end')
+          .sort((x, y) => x.position - y.position);
+        if (words.length === 0) {
+          throw new Error(`Kata QPC V2 kosong di ${verse.verse_key}`);
+        }
         const runs = [];
         for (const word of words) {
           const t = word.code_v2;
