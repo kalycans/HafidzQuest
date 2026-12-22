@@ -1,0 +1,26 @@
+# dependensi dan hasil build
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# rahasia dan konfigurasi lokal
+.env
+.env.*
+!.env.example
+
+# riwayat lokal dan cadangan editor
+.history/
+.vscode/
+.idea/
+*.swp
+
+# sistem operasi dan log
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+
+# PWA
+dev-dist/

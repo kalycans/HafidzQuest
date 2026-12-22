@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pilih Rentang — HafidzQuest</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4DB3AC',
+        'on-primary': '#1F1F29',
+        'highlight': '#FFD93D',
+        'on-highlight': '#1F1F29',
+        'accent': '#F4918F',
+        'on-accent': '#1F1F29',
+        'mint-surface': '#E3F4F2',
+        'on-mint-surface': '#1F1F29',
+        'pink-surface': '#FDE7E7',
+        'on-pink-surface': '#1F1F29',
+        'yellow-surface': '#FFF0C5',
+        'on-yellow-surface': '#1F1F29',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F2EFFD',
+        'on-surface': '#1F1F29',
+        'on-surface-variant': '#464651',
+        'outline': '#1F1F29',
+        'outline-muted': '#C7C5D3',
+        'success': '#006A65',
+        'on-success': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Nunito Sans"', 'sans-serif'],
+        'headline': ['"Nunito Sans"', 'sans-serif'],
+        'title': ['"Nunito Sans"', 'sans-serif'],
+        'body': ['"Nunito Sans"', 'sans-serif'],
+        'label': ['"Nunito Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '800' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+  <style>
+    .ink-border { border: 1.5px solid #1F1F29; }
+    .ink-stack-shadow { box-shadow: 4px 4px 0px #1F1F29; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto px-page-margin py-gutter-xl flex flex-col justify-between gap-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div class="flex flex-col gap-gutter-xl">
+      <!-- Top Back Bar -->
+      <header class="flex items-center gap-gutter-md">
+        <a href="../pilih-mode/PilihMode.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Kembali ke pilih mode" class="w-12 h-12 rounded-full bg-surface text-on-surface ink-border inline-flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change hover:bg-mint-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-on-surface" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Sambung Ayat</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Pilih Rentang</h1>
+        </div>
+      </header>
+
+      <!-- Tabs: Juz 30 & Juz 1-29 -->
+      <section aria-label="Pilihan juz" class="flex flex-col gap-gutter-md">
+        <div role="tablist" aria-label="Kelompok juz" class="grid grid-cols-2 gap-gutter-sm p-gutter-xs rounded-full bg-mint-surface ink-border">
+          <button role="tab" aria-selected="true" id="tab-juz30" type="button" class="juz-tab min-h-12 px-gutter-md rounded-full bg-primary text-on-primary ink-border font-label text-label-lg inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+            <span data-design-text-token="label-lg">Juz 30</span>
+          </button>
+          <button role="tab" aria-selected="false" id="tab-juz129" type="button" class="juz-tab min-h-12 px-gutter-md rounded-full bg-mint-surface text-on-mint-surface font-label text-label-lg inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+            <span data-design-text-token="label-lg">Juz 1-29</span>
+          </button>
+        </div>
+
+        <!-- Stacked Range Preview Card -->
+        <div class="relative w-full">
+          <div class="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-lg bg-highlight ink-border" aria-hidden="true"></div>
+          <div class="relative rounded-lg bg-surface p-gutter-lg ink-border flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-12 h-12 rounded-full bg-yellow-surface ink-border inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-on-surface" aria-hidden="true">menu_book</span>
+              </div>
+              <div class="flex flex-col">
+                <span id="juz-title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Juz &#39;Amma (Juz 30)</span>
+                <span id="juz-sub" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Surat An-Naba&#39; sampai An-Nas</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Portions: 1/8, 1/4, 1/2 Awal, 1/2 Akhir, Full -->
+      <section aria-label="Porsi hafalan" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Porsi bagian</h2>
+        <div class="flex flex-wrap gap-gutter-sm" id="portion-group">
+          <button type="button" data-portion="1/8" class="portion-btn min-h-12 px-gutter-lg rounded-full bg-surface text-on-surface ink-border font-label text-label-lg inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+            <span data-design-text-token="label-lg">1/8</span>
+          </button>
+          <button type="button" data-portion="1/4" class="portion-btn min-h-12 px-gutter-lg rounded-full bg-primary text-on-primary ink-border font-label text-label-lg inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline" aria-pressed="true">
+            <span data-design-text-token="label-lg">1/4</span>
+          </button>
+          <button type="button" data-portion="1/2 Awal" class="portion-btn min-h-12 px-gutter-lg rounded-full bg-surface text-on-surface ink-border font-label text-label-lg inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+            <span data-design-text-token="label-lg">1/2 Awal</span>
+          </button>
+          <button type="button" data-portion="1/2 Akhir" class="portion-btn min-h-12 px-gutter-lg rounded-full bg-surface text-on-surface ink-border font-label text-label-lg inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+            <span data-design-text-token="label-lg">1/2 Akhir</span>
+          </button>
+          <button type="button" data-portion="Full" class="portion-btn min-h-12 px-gutter-lg rounded-full bg-surface text-on-surface ink-border font-label text-label-lg inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+            <span data-design-text-token="label-lg">Full</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Question Count: 10, 20, 30, 50 -->
+      <section aria-label="Jumlah soal" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Jumlah soal</h2>
+        <div class="grid grid-cols-4 gap-gutter-sm" id="count-group">
+          <button type="button" data-count="10" class="count-btn min-h-12 rounded-full bg-primary text-on-primary ink-border font-label text-label-lg tabular-nums inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline" aria-pressed="true">
+            <span data-design-text-token="label-lg">10</span>
+          </button>
+          <button type="button" data-count="20" class="count-btn min-h-12 rounded-full bg-surface text-on-surface ink-border font-label text-label-lg tabular-nums inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+            <span data-design-text-token="label-lg">20</span>
+          </button>
+          <button type="button" data-count="30" class="count-btn min-h-12 rounded-full bg-surface text-on-surface ink-border font-label text-label-lg tabular-nums inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+            <span data-design-text-token="label-lg">30</span>
+          </button>
+          <button type="button" data-count="50" class="count-btn min-h-12 rounded-full bg-surface text-on-surface ink-border font-label text-label-lg tabular-nums inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline">
+            <span data-design-text-token="label-lg">50</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Primary CTA: Mulai -->
+    <footer class="pt-gutter-sm pb-gutter-sm">
+      <a href="../permainan/Permainan.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-12 w-full px-6 py-3 rounded-full bg-primary text-on-primary ink-border ink-stack-shadow font-label text-label-lg inline-flex items-center justify-center gap-2 transition-transform duration-state-change ease-state-change active:translate-x-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline focus-visible:ring-offset-2">
+        <span data-design-text-token="label-lg">Mulai</span>
+      </a>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var tab30 = document.getElementById('tab-juz30');
+      var tab129 = document.getElementById('tab-juz129');
+      var juzTitle = document.getElementById('juz-title');
+      var juzSub = document.getElementById('juz-sub');
+
+      function setTab(is30) {
+        tab30.setAttribute('aria-selected', is30 ? 'true' : 'false');
+        tab129.setAttribute('aria-selected', is30 ? 'false' : 'true');
+        tab30.className = is30
+          ? 'juz-tab min-h-12 px-gutter-md rounded-full bg-primary text-on-primary ink-border font-label text-label-lg inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline'
+          : 'juz-tab min-h-12 px-gutter-md rounded-full bg-mint-surface text-on-mint-surface font-label text-label-lg inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline';
+        tab129.className = !is30
+          ? 'juz-tab min-h-12 px-gutter-md rounded-full bg-primary text-on-primary ink-border font-label text-label-lg inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline'
+          : 'juz-tab min-h-12 px-gutter-md rounded-full bg-mint-surface text-on-mint-surface font-label text-label-lg inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline';
+        juzTitle.textContent = is30 ? "Juz 'Amma (Juz 30)" : 'Juz 1 – Juz 29';
+        juzSub.textContent = is30 ? "Surat An-Naba' sampai An-Nas" : 'Pilih rentang juz sesuai hafalanmu';
+      }
+
+      if (tab30 && tab129) {
+        tab30.addEventListener('click', function () { setTab(true); });
+        tab129.addEventListener('click', function () { setTab(false); });
+      }
+
+      document.querySelectorAll('.portion-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.portion-btn').forEach(function (b) {
+            b.setAttribute('aria-pressed', 'false');
+            b.className = 'portion-btn min-h-12 px-gutter-lg rounded-full bg-surface text-on-surface ink-border font-label text-label-lg inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline';
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.className = 'portion-btn min-h-12 px-gutter-lg rounded-full bg-primary text-on-primary ink-border font-label text-label-lg inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline';
+        });
+      });
+
+      document.querySelectorAll('.count-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.count-btn').forEach(function (b) {
+            b.setAttribute('aria-pressed', 'false');
+            b.className = 'count-btn min-h-12 rounded-full bg-surface text-on-surface ink-border font-label text-label-lg tabular-nums inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline';
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.className = 'count-btn min-h-12 rounded-full bg-primary text-on-primary ink-border font-label text-label-lg tabular-nums inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
