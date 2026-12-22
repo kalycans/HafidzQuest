@@ -67,6 +67,8 @@ export interface GameSessionRecord {
   lantern_lit: boolean;
   wrong_items: WrongItemRecord[];
   played_at: string;
+  local_date?: string | null;
+  answers?: unknown[];
 }
 
 /**

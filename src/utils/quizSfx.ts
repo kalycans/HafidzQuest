@@ -109,7 +109,7 @@ export function playWrongSfx(): void {
 }
 
 /**
- * Bel Musabaqah (MHQ):
+ * Bel Musabaqah (MHQ) bergaya bel meja hotel / bel sepeda ("ting..."):
  * - 2 kali: Ganti Soal (tawaqquf / tidak mampu melanjutkan)
  * - 3 kali: Selesai seluruh rangkaian soal
  * - 4 kali: Mulai / Persiapan sesi
@@ -120,31 +120,37 @@ export function playBellSfx(count: 2 | 3 | 4): void {
   if (!ctx) return;
 
   const now = ctx.currentTime;
-  const interval = 0.34;
+  const interval = 0.38;
+  const baseFreq = 1975.53; // B6 — nada bel meja / sepeda yang jernih
 
   for (let i = 0; i < count; i += 1) {
     const start = now + i * interval;
+    const isLast = i === count - 1;
 
-    // Nada utama bel (A5) + harmonik lembut (E6) untuk karakter bel logam yang ramah telinga
+    // Parsial logam (inharmonic ratios) khas bel meja/sepeda:
+    // serangan sangat cepat (2ms) dan ekor dengung ("ting...") yang panjang di nada akhir
     const partials = [
-      { freq: 880, peak: 0.16, dur: 0.28 },
-      { freq: 1318.51, peak: 0.06, dur: 0.22 },
+      { ratio: 1.0, peak: 0.22, dur: isLast ? 0.95 : 0.45 },
+      { ratio: 2.0, peak: 0.12, dur: isLast ? 0.65 : 0.32 },
+      { ratio: 2.756, peak: 0.08, dur: 0.24 },
+      { ratio: 3.96, peak: 0.05, dur: 0.14 },
+      { ratio: 5.4, peak: 0.03, dur: 0.07 },
     ];
 
     for (const p of partials) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(p.freq, start);
+      osc.frequency.setValueAtTime(baseFreq * p.ratio, start);
 
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(p.peak, start + 0.01);
+      gain.gain.linearRampToValueAtTime(p.peak, start + 0.002);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + p.dur);
 
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(start);
-      osc.stop(start + p.dur + 0.02);
+      osc.stop(start + p.dur + 0.03);
     }
   }
 }
