@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { AppIcon } from './AppIcon';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'highlight' | 'accent' | 'danger' | 'tertiary';
 
@@ -39,11 +40,7 @@ export function Button({ variant = 'primary', icon, children, className = '', fu
       className={buttonClasses(variant, `${fullWidth ? 'w-full' : 'w-auto'} ${className}`)}
       {...rest}
     >
-      {icon ? (
-        <span className="material-symbols-outlined text-[22px] leading-none" aria-hidden="true">
-          {icon}
-        </span>
-      ) : null}
+      {icon ? <AppIcon name={icon} className="h-[20px] w-[20px]" /> : null}
       <span>{children}</span>
     </button>
   );
@@ -62,11 +59,7 @@ interface LinkButtonProps {
 export function LinkButton({ to, variant = 'primary', icon, children, className = '', fullWidth = true, state }: LinkButtonProps) {
   return (
     <Link to={to} state={state} className={buttonClasses(variant, `${fullWidth ? 'w-full' : 'w-auto'} ${className}`)}>
-      {icon ? (
-        <span className="material-symbols-outlined text-[22px] leading-none" aria-hidden="true">
-          {icon}
-        </span>
-      ) : null}
+      {icon ? <AppIcon name={icon} className="h-[20px] w-[20px]" /> : null}
       <span>{children}</span>
     </Link>
   );

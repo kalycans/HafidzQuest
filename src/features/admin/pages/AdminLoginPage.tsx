@@ -2,6 +2,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageShell } from '../../../app/PageShell';
+import { AppIcon } from '../../../components/AppIcon';
 import { Button, LinkButton } from '../../../components/Button';
 import { BrandMark } from '../../../components/Lantern';
 import { StackedCard } from '../../../components/StackedCard';
@@ -106,12 +107,10 @@ export function AdminLoginPage() {
                   Email
                 </label>
                 <div className="relative flex items-center">
-                  <span
-                    className="material-symbols-outlined pointer-events-none absolute left-4 text-[22px] leading-none text-on-surface-variant"
-                    aria-hidden="true"
-                  >
-                    mail
-                  </span>
+                  <AppIcon
+                    name="mail"
+                    className="pointer-events-none absolute left-4 h-[22px] w-[22px] text-on-surface-variant"
+                  />
                   <input
                     id="admin-email"
                     type="email"
@@ -145,12 +144,10 @@ export function AdminLoginPage() {
                   ) : null}
                 </div>
                 <div className="relative flex items-center">
-                  <span
-                    className="material-symbols-outlined pointer-events-none absolute left-4 text-[22px] leading-none text-on-surface-variant"
-                    aria-hidden="true"
-                  >
-                    lock
-                  </span>
+                  <AppIcon
+                    name="lock"
+                    className="pointer-events-none absolute left-4 h-[22px] w-[22px] text-on-surface-variant"
+                  />
                   <input
                     id="admin-password"
                     type={showPassword ? 'text' : 'password'}

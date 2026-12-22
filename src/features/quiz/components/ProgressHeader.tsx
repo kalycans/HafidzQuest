@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { AppIcon } from '../../../components/AppIcon';
 
 interface ProgressHeaderProps {
   backTo: string;
@@ -18,9 +19,7 @@ export function ProgressHeader({ backTo, backLabel, eyebrow, current, total }: P
         aria-label={backLabel}
         className="press ink-border inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface text-on-surface hover:bg-mint-surface"
       >
-        <span className="material-symbols-outlined text-[24px] leading-none" aria-hidden="true">
-          arrow_back
-        </span>
+        <AppIcon name="arrow_back" className="h-6 w-6" />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
         <div className="flex items-center justify-between gap-gutter-sm">

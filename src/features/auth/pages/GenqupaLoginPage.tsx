@@ -2,6 +2,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageShell } from '../../../app/PageShell';
+import { AppIcon } from '../../../components/AppIcon';
 import { BackHeader } from '../../../components/BackHeader';
 import { Button } from '../../../components/Button';
 import { useProfile } from '../../../components/ProfileContext';
@@ -77,12 +78,7 @@ export function GenqupaLoginPage() {
             <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-xl">
               <div className="flex items-start gap-gutter-md">
                 <div className="ink-border inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-highlight">
-                  <span
-                    className="material-symbols-outlined text-[24px] leading-none text-on-highlight"
-                    aria-hidden="true"
-                  >
-                    badge
-                  </span>
+                  <AppIcon name="badge" className="h-6 w-6 text-on-highlight" />
                 </div>
                 <div className="flex min-w-0 flex-col gap-gutter-xs">
                   <h2 className="font-title text-title-md text-on-mint-surface">
@@ -102,12 +98,10 @@ export function GenqupaLoginPage() {
                   NIS atau Nama
                 </label>
                 <div className="relative flex items-center">
-                  <span
-                    className="material-symbols-outlined pointer-events-none absolute left-4 text-[22px] leading-none text-on-surface-variant"
-                    aria-hidden="true"
-                  >
-                    person
-                  </span>
+                  <AppIcon
+                    name="person"
+                    className="pointer-events-none absolute left-4 h-[22px] w-[22px] text-on-surface-variant"
+                  />
                   <input
                     id="genqupa-identifier"
                     type="text"
@@ -130,12 +124,10 @@ export function GenqupaLoginPage() {
                   PIN 6 Digit
                 </label>
                 <div className="relative flex items-center">
-                  <span
-                    className="material-symbols-outlined pointer-events-none absolute left-4 text-[22px] leading-none text-on-surface-variant"
-                    aria-hidden="true"
-                  >
-                    pin
-                  </span>
+                  <AppIcon
+                    name="pin"
+                    className="pointer-events-none absolute left-4 h-[22px] w-[22px] text-on-surface-variant"
+                  />
                   <input
                     id="genqupa-pin"
                     type={showPin ? 'text' : 'password'}

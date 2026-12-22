@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PageBody, PageShell } from '../../../app/PageShell';
+import { AppIcon } from '../../../components/AppIcon';
 import { AyahText } from '../../../components/AyahText';
 import { BottomNav } from '../../../components/BottomNav';
 import { LinkButton, Button } from '../../../components/Button';
@@ -113,9 +114,7 @@ export function HomePage() {
             role="status"
             className="ink-border flex items-start gap-gutter-sm rounded-card bg-yellow-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-yellow-surface"
           >
-            <span className="material-symbols-outlined text-[20px] leading-none" aria-hidden="true">
-              cloud_off
-            </span>
+            <AppIcon name="cloud_off" className="h-5 w-5" />
             <span>
               Kamu sedang offline. Materi yang sudah tersimpan di perangkat tetap bisa dimainkan.
             </span>
@@ -140,9 +139,10 @@ export function HomePage() {
                       : 'bg-surface-subtle text-on-surface-variant'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">
-                    {lantern.litToday ? 'lightbulb' : 'wb_twilight'}
-                  </span>
+                  <AppIcon
+                    name={lantern.litToday ? 'lightbulb' : 'wb_twilight'}
+                    className="h-4 w-4"
+                  />
                   {lantern.litToday ? 'Menyala hari ini' : 'Belum menyala hari ini'}
                 </span>
               </div>
@@ -161,9 +161,7 @@ export function HomePage() {
             className="ink-border flex flex-col gap-gutter-sm rounded-card bg-pink-surface p-gutter-lg"
           >
             <p className="flex items-start gap-gutter-sm font-body text-body-md text-on-surface">
-              <span className="material-symbols-outlined text-[20px] leading-none text-error" aria-hidden="true">
-                error
-              </span>
+              <AppIcon name="error" className="h-5 w-5 text-error" />
               <span>Sesi yang belum selesai belum bisa diperiksa di perangkat ini.</span>
             </p>
             <button
@@ -171,9 +169,7 @@ export function HomePage() {
               onClick={retry}
               className="press ink-border ink-stack-shadow-sm inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-full bg-surface px-gutter-lg py-gutter-sm font-label text-label-lg text-on-surface"
             >
-              <span className="material-symbols-outlined text-[20px] leading-none" aria-hidden="true">
-                refresh
-              </span>
+              <AppIcon name="refresh" className="h-5 w-5" />
               <span>Coba lagi</span>
             </button>
           </div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { PageBody, PageShell } from '../../../app/PageShell';
+import { AppIcon } from '../../../components/AppIcon';
 import { AyahText } from '../../../components/AyahText';
 import { BackHeader } from '../../../components/BackHeader';
 import { Button, LinkButton } from '../../../components/Button';
@@ -214,9 +215,7 @@ function ResultScreen({ session, studentName, replaying, replayError, onReplay }
               <LitLantern size={46} />
             </div>
             <div className="ink-border inline-flex items-center gap-gutter-xs rounded-full bg-highlight px-gutter-md py-gutter-xs text-on-highlight">
-              <span className="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">
-                lightbulb
-              </span>
+              <AppIcon name="lightbulb" className="h-[18px] w-[18px]" />
               <span className="font-label text-label-md">Lentera menyala!</span>
             </div>
             <div className="flex flex-col items-center gap-gutter-xs">
@@ -252,9 +251,7 @@ function ResultScreen({ session, studentName, replaying, replayError, onReplay }
           {summary.wrong.length === 0 ? (
             <div className="ink-border flex items-center gap-gutter-md rounded-card bg-mint-surface p-gutter-lg">
               <span className="ink-border inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface">
-                <span className="material-symbols-outlined text-[24px] leading-none text-success" aria-hidden="true">
-                  check_circle
-                </span>
+                <AppIcon name="check_circle" className="h-6 w-6 text-success" />
               </span>
               <p className="font-body text-body-md text-on-surface">
                 MasyaAllah, semua jawabanmu benar. Tidak ada ayat yang perlu diulang.
@@ -338,9 +335,7 @@ function RepeatItemCard({ item, playing, onPlay }: RepeatItemCardProps) {
             playing ? 'bg-highlight' : 'bg-surface hover:bg-yellow-surface'
           }`}
         >
-          <span className="material-symbols-outlined text-[24px] leading-none" aria-hidden="true">
-            {playing ? 'stop' : 'volume_up'}
-          </span>
+          <AppIcon name={playing ? 'stop' : 'volume_up'} className="h-6 w-6" />
         </button>
       ) : null}
     </article>

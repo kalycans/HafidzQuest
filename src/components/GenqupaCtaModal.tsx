@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { AppIcon } from './AppIcon';
 import { Button } from './Button';
 import { StackedCard } from './StackedCard';
 
@@ -50,12 +51,7 @@ export function GenqupaCtaModal({ open, reason, onClose }: GenqupaCtaModalProps)
           className="flex flex-col items-center gap-gutter-lg bg-surface p-gutter-xl text-center"
         >
           <div className="ink-border inline-flex h-16 w-16 items-center justify-center rounded-full bg-mint-surface">
-            <span
-              className="material-symbols-outlined text-[32px] leading-none text-on-mint-surface"
-              aria-hidden="true"
-            >
-              school
-            </span>
+            <AppIcon name="school" className="h-8 w-8 text-on-mint-surface" />
           </div>
 
           <div className="flex flex-col gap-gutter-xs">
@@ -85,9 +81,7 @@ export function GenqupaCtaModal({ open, reason, onClose }: GenqupaCtaModalProps)
               rel="noopener noreferrer"
               className="press ink-border ink-stack-shadow-sm inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-gutter-lg py-gutter-md font-label text-label-lg text-on-primary"
             >
-              <span className="material-symbols-outlined text-[20px] leading-none" aria-hidden="true">
-                open_in_new
-              </span>
+              <AppIcon name="open_in_new" className="h-5 w-5" />
               <span>Gabung Santri GenQuPa</span>
             </a>
             <Button type="button" variant="secondary" onClick={onClose}>

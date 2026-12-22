@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { PageBody, PageShell } from '../../../app/PageShell';
+import { AppIcon } from '../../../components/AppIcon';
 import { BackHeader } from '../../../components/BackHeader';
 import { RingConnector } from '../../../components/Lantern';
 import { useProfile } from '../../../components/ProfileContext';
@@ -68,9 +69,7 @@ export function ModePage() {
         />
 
         <p className="ink-border flex items-start gap-gutter-sm rounded-card bg-surface-subtle px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">
-          <span className="material-symbols-outlined text-[20px] leading-none text-on-surface" aria-hidden="true">
-            tune
-          </span>
+          <AppIcon name="tune" className="h-5 w-5 text-on-surface" />
           <span>
             {isRemembered ? 'Ketersediaan mengikuti rentang terakhirmu: ' : 'Rentang awal untuk pemula: '}
             <strong className="font-label text-label-md text-on-surface">{selectionTitle(selection)}</strong>. Rentang
@@ -105,9 +104,7 @@ export function ModePage() {
                       <div className="flex items-center justify-between gap-gutter-md">
                         <div className="flex min-w-0 items-center gap-gutter-md">
                           <div className="ink-border inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface">
-                            <span className="material-symbols-outlined text-[24px] leading-none text-on-surface" aria-hidden="true">
-                              {modeIcon(mode)}
-                            </span>
+                            <AppIcon name={modeIcon(mode)} className="h-6 w-6 text-on-surface" />
                           </div>
                           <div className="flex min-w-0 flex-col gap-gutter-xs">
                             <h2 className="font-headline text-headline-md text-on-surface">{MODE_LABELS[mode]}</h2>
@@ -116,9 +113,7 @@ export function ModePage() {
                             </p>
                           </div>
                         </div>
-                        <span className="material-symbols-outlined mt-gutter-xs shrink-0 text-[24px] leading-none text-on-surface" aria-hidden="true">
-                          arrow_forward
-                        </span>
+                        <AppIcon name="arrow_forward" className="mt-gutter-xs h-6 w-6 text-on-surface" />
                       </div>
                       <div className="flex items-center justify-between gap-gutter-sm border-t border-outline-muted pt-gutter-sm">
                         <span className="font-label text-label-md text-on-surface-variant">
@@ -138,9 +133,7 @@ export function ModePage() {
                       <div className="flex items-center justify-between gap-gutter-md">
                         <div className="flex min-w-0 items-center gap-gutter-md">
                           <div className="ink-border inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface-subtle">
-                            <span className="material-symbols-outlined text-[24px] leading-none text-on-surface-variant" aria-hidden="true">
-                              {modeIcon(mode)}
-                            </span>
+                            <AppIcon name={modeIcon(mode)} className="h-6 w-6 text-on-surface-variant" />
                           </div>
                           <div className="flex min-w-0 flex-col gap-gutter-xs">
                             <h2 className="font-headline text-headline-md text-on-surface-variant">{MODE_LABELS[mode]}</h2>
@@ -149,15 +142,11 @@ export function ModePage() {
                             </p>
                           </div>
                         </div>
-                        <span className="material-symbols-outlined shrink-0 text-[22px] leading-none text-on-surface-variant" aria-hidden="true">
-                          lock
-                        </span>
+                        <AppIcon name="lock" className="h-[22px] w-[22px] text-on-surface-variant" />
                       </div>
                       <div className="flex items-start justify-between gap-gutter-sm border-t border-outline-muted pt-gutter-sm">
                         <span className="flex items-start gap-gutter-xs font-body text-body-md text-error">
-                          <span className="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">
-                            info
-                          </span>
+                          <AppIcon name="info" className="mt-0.5 h-[18px] w-[18px]" />
                           <span>{availability.reason ?? 'Mode ini belum tersedia untuk rentang tersebut.'}</span>
                         </span>
                         <span className="ink-border shrink-0 rounded-full bg-surface-subtle px-gutter-md py-gutter-xs font-label text-label-md text-on-surface-variant">

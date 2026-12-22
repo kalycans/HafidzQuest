@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { AppIcon } from './AppIcon';
 
 interface BackHeaderProps {
   to: string;
@@ -16,9 +17,7 @@ export function BackHeader({ to, eyebrow, title, backLabel }: BackHeaderProps) {
         aria-label={backLabel}
         className="press inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface text-on-surface ink-border hover:bg-mint-surface"
       >
-        <span className="material-symbols-outlined text-[24px] leading-none" aria-hidden="true">
-          arrow_back
-        </span>
+        <AppIcon name="arrow_back" className="h-6 w-6" />
       </Link>
       <div className="flex min-w-0 flex-col">
         <span className="font-label text-label-md text-on-surface-variant">{eyebrow}</span>

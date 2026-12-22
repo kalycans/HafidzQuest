@@ -2,6 +2,7 @@ import { Check, Copy, Eye, EyeOff } from 'lucide-react';
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageShell } from '../../../app/PageShell';
+import { AppIcon } from '../../../components/AppIcon';
 import { Button } from '../../../components/Button';
 import { StackedCard } from '../../../components/StackedCard';
 import { LoadingState, Notice } from '../../../components/States';
@@ -296,9 +297,7 @@ export function SuperadminDashboardPage() {
 
             <div className="flex flex-wrap items-center gap-gutter-md">
               <label className="press ink-border inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-surface px-gutter-lg font-label text-label-lg text-on-surface">
-                <span className="material-symbols-outlined text-[20px] leading-none" aria-hidden="true">
-                  upload_file
-                </span>
+                <AppIcon name="upload_file" className="h-5 w-5" />
                 <span>{csvFileName ? `File: ${csvFileName}` : 'Pilih File CSV'}</span>
                 <input
                   type="file"

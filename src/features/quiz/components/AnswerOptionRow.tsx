@@ -1,4 +1,5 @@
 import { CheckCircle2, XCircle } from 'lucide-react';
+import { AppIcon } from '../../../components/AppIcon';
 import { AyahText } from '../../../components/AyahText';
 import type { Option } from '../../../types/quiz';
 
@@ -47,9 +48,7 @@ function OptionAudioButton({ letter, playing, muted, onPlay }: AudioButtonProps)
       aria-pressed={playing}
       className={`press ink-border relative inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${bg}`}
     >
-      <span className="material-symbols-outlined text-[22px] leading-none text-on-surface" aria-hidden="true">
-        {playing ? 'stop' : 'volume_up'}
-      </span>
+      <AppIcon name={playing ? 'stop' : 'volume_up'} className="h-[22px] w-[22px] text-on-surface" />
     </button>
   );
 }
@@ -102,7 +101,7 @@ export function AnswerOptionRow({
             className="ink-border inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-yellow-surface"
             aria-hidden="true"
           >
-            <span className="material-symbols-outlined text-[22px] leading-none text-on-surface">menu_book</span>
+            <AppIcon name="menu_book" className="h-[22px] w-[22px] text-on-surface" />
           </span>
         )}
         <button

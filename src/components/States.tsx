@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { AppIcon } from './AppIcon';
 import { Button, buttonClasses } from './Button';
 import { StackedCard } from './StackedCard';
 
@@ -8,9 +9,7 @@ export function LoadingState({ label = 'Memuat materi...' }: { label?: string })
   return (
     <div role="status" aria-live="polite" className="flex flex-col items-center gap-gutter-md py-gutter-xl text-center">
       <span className="ink-border inline-flex h-14 w-14 items-center justify-center rounded-full bg-yellow-surface">
-        <span className="material-symbols-outlined animate-spin text-[28px] leading-none text-on-surface" aria-hidden="true">
-          progress_activity
-        </span>
+        <AppIcon name="progress_activity" className="h-7 w-7 animate-spin text-on-surface" />
       </span>
       <p className="font-body text-body-md text-on-surface-variant">{label}</p>
     </div>
@@ -43,9 +42,7 @@ export function ErrorState({
         className="flex flex-col items-center gap-gutter-sm bg-surface p-gutter-xl text-center"
       >
         <span className="ink-border inline-flex h-14 w-14 items-center justify-center rounded-full bg-pink-surface">
-          <span className="material-symbols-outlined text-[28px] leading-none text-error" aria-hidden="true">
-            wifi_off
-          </span>
+          <AppIcon name="wifi_off" className="h-7 w-7 text-error" />
         </span>
         <h2 className="font-headline text-headline-md text-on-surface">{title}</h2>
         <p className="max-w-sm text-pretty font-body text-body-md text-on-surface-variant">{message}</p>
@@ -78,9 +75,7 @@ export function EmptyState({ icon, title, message, children }: EmptyStateProps) 
   return (
     <StackedCard offset="highlight" className="flex flex-col items-center gap-gutter-md bg-surface p-gutter-xl text-center">
       <span className="ink-border inline-flex h-16 w-16 items-center justify-center rounded-full bg-yellow-surface">
-        <span className="material-symbols-outlined text-[32px] leading-none text-on-surface" aria-hidden="true">
-          {icon}
-        </span>
+        <AppIcon name={icon} className="h-8 w-8 text-on-surface" />
       </span>
       <h2 className="font-headline text-headline-md text-on-surface">{title}</h2>
       <p className="max-w-sm text-pretty font-body text-body-md text-on-surface-variant">{message}</p>
@@ -107,9 +102,7 @@ export function Notice({ icon, title, children, tone = 'mint' }: NoticeProps) {
   return (
     <div className={`ink-border flex items-start gap-gutter-md rounded-card p-gutter-lg ${toneClass}`}>
       <span className="ink-border inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface">
-        <span className="material-symbols-outlined text-[22px] leading-none text-on-surface" aria-hidden="true">
-          {icon}
-        </span>
+        <AppIcon name={icon} className="h-[22px] w-[22px] text-on-surface" />
       </span>
       <div className="flex min-w-0 flex-col gap-gutter-xs">
         <h2 className="font-title text-title-md">{title}</h2>

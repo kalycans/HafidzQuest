@@ -2,6 +2,7 @@ import { CheckCircle2, HelpCircle, Volume2, VolumeX, XCircle } from 'lucide-reac
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { PageBody, PageShell } from '../../../app/PageShell';
+import { AppIcon } from '../../../components/AppIcon';
 import { AyahText } from '../../../components/AyahText';
 import { BackHeader } from '../../../components/BackHeader';
 import { Button } from '../../../components/Button';
@@ -281,9 +282,7 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
                   </span>
                 ) : question.isChallenge ? (
                   <span className="ink-border inline-flex items-center gap-1 rounded-full bg-surface px-gutter-md py-gutter-xs font-label text-label-md text-on-surface-variant">
-                    <span className="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">
-                      visibility_off
-                    </span>
+                    <AppIcon name="visibility_off" className="h-4 w-4" />
                     Label disembunyikan
                   </span>
                 ) : null}
@@ -302,9 +301,7 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
 
               {answered && isCorrect && afterCorrect ? (
                 <div className="ink-border flex w-full items-center justify-center gap-gutter-sm rounded-card bg-yellow-surface px-gutter-md py-gutter-sm text-on-yellow-surface">
-                  <span className="material-symbols-outlined text-[22px] leading-none" aria-hidden="true">
-                    menu_book
-                  </span>
+                  <AppIcon name="menu_book" className="h-[22px] w-[22px]" />
                   <span className="font-label text-label-lg">
                     Surat ini terdiri dari {afterCorrect.ayahCount} ayat
                   </span>

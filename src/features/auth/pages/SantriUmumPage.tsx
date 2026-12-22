@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageShell } from '../../../app/PageShell';
+import { AppIcon } from '../../../components/AppIcon';
 import { BackHeader } from '../../../components/BackHeader';
 import { Button } from '../../../components/Button';
 import { useProfile } from '../../../components/ProfileContext';
@@ -104,12 +105,7 @@ export function SantriUmumPage() {
             className="flex items-start gap-gutter-md bg-surface p-gutter-xl"
           >
             <div className="ink-border inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pink-surface">
-              <span
-                className="material-symbols-outlined text-[24px] leading-none text-on-pink-surface"
-                aria-hidden="true"
-              >
-                visibility
-              </span>
+              <AppIcon name="visibility" className="h-6 w-6 text-on-pink-surface" />
             </div>
             <div className="flex min-w-0 flex-col gap-gutter-xs">
               <h2 className="font-title text-title-md text-on-surface">Catatan untuk orang tua</h2>
@@ -128,12 +124,7 @@ export function SantriUmumPage() {
               className="ink-border flex flex-col gap-gutter-sm rounded-card bg-pink-surface p-gutter-lg"
             >
               <p className="flex items-start gap-gutter-sm font-body text-body-md text-on-surface">
-                <span
-                  className="material-symbols-outlined text-[20px] leading-none text-error"
-                  aria-hidden="true"
-                >
-                  error
-                </span>
+                <AppIcon name="error" className="h-5 w-5 text-error" />
                 <span>Daftar profil di perangkat ini belum bisa dimuat.</span>
               </p>
               <button
@@ -141,9 +132,7 @@ export function SantriUmumPage() {
                 onClick={retryProfiles}
                 className="press ink-border ink-stack-shadow-sm inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-full bg-surface px-gutter-lg py-gutter-sm font-label text-label-lg text-on-surface"
               >
-                <span className="material-symbols-outlined text-[20px] leading-none" aria-hidden="true">
-                  refresh
-                </span>
+                <AppIcon name="refresh" className="h-5 w-5" />
                 <span>Coba lagi</span>
               </button>
             </div>
@@ -174,12 +163,7 @@ export function SantriUmumPage() {
                       <span className="sr-only">Lanjut sebagai </span>
                       {existing.username}
                     </span>
-                    <span
-                      className="material-symbols-outlined shrink-0 text-[22px] leading-none text-on-surface"
-                      aria-hidden="true"
-                    >
-                      arrow_forward
-                    </span>
+                    <AppIcon name="arrow_forward" className="h-[22px] w-[22px] text-on-surface" />
                   </button>
                 ))}
               </div>
@@ -226,12 +210,10 @@ export function SantriUmumPage() {
                 </span>
               </div>
               <div className="relative flex items-center">
-                <span
-                  className="material-symbols-outlined pointer-events-none absolute left-4 text-[22px] leading-none text-on-surface-variant"
-                  aria-hidden="true"
-                >
-                  person
-                </span>
+                <AppIcon
+                  name="person"
+                  className="pointer-events-none absolute left-4 h-[22px] w-[22px] text-on-surface-variant"
+                />
                 <input
                   id="umum-username"
                   name="username"
@@ -253,14 +235,7 @@ export function SantriUmumPage() {
                   showFieldError ? 'text-error' : 'text-on-surface-variant'
                 }`}
               >
-                {showFieldError ? (
-                  <span
-                    className="material-symbols-outlined text-[18px] leading-none"
-                    aria-hidden="true"
-                  >
-                    error
-                  </span>
-                ) : null}
+                {showFieldError ? <AppIcon name="error" className="h-[18px] w-[18px]" /> : null}
                 <span>
                   {showFieldError
                     ? !validation.ok

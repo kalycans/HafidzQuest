@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { AppIcon } from './AppIcon';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -53,9 +54,7 @@ export function ConfirmDialog({
         <div className="ink-border absolute inset-0 translate-x-2 translate-y-2 rounded-lg bg-accent" aria-hidden="true" />
         <div className="ink-border relative flex flex-col items-center gap-gutter-lg rounded-lg bg-surface p-gutter-xl text-center">
           <div className="ink-border inline-flex h-16 w-16 items-center justify-center rounded-full bg-pink-surface">
-            <span className="material-symbols-outlined text-[30px] leading-none text-error" aria-hidden="true">
-              warning
-            </span>
+            <AppIcon name="warning" className="h-7 w-7 text-error" />
           </div>
           <div className="flex flex-col gap-gutter-sm">
             <h2 id="confirm-dialog-title" className="font-headline text-headline-lg text-on-surface">

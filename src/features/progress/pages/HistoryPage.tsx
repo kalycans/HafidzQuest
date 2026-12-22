@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageBody, PageShell } from '../../../app/PageShell';
+import { AppIcon } from '../../../components/AppIcon';
 import { BottomNav } from '../../../components/BottomNav';
 import { LinkButton } from '../../../components/Button';
 import { useProfile } from '../../../components/ProfileContext';
@@ -119,9 +120,7 @@ function HistoryRow({ session }: { session: QuizSession }) {
           <span
             className={`ink-border inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${MODE_ICON_BG[session.mode]}`}
           >
-            <span className="material-symbols-outlined text-[24px] leading-none text-on-surface" aria-hidden="true">
-              {modeIcon(session.mode)}
-            </span>
+            <AppIcon name={modeIcon(session.mode)} className="h-6 w-6 text-on-surface" />
           </span>
           <div className="flex min-w-0 flex-col">
             <h2 className="font-title text-title-md text-on-surface">{modeLabel(session.mode)}</h2>

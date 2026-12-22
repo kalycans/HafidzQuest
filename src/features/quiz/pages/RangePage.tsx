@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import type { Category, Portion, QuizMode, RangeSelection } from '../../../types/quiz';
 import { PageBody, PageShell } from '../../../app/PageShell';
+import { AppIcon } from '../../../components/AppIcon';
 import { BackHeader } from '../../../components/BackHeader';
 import { Button } from '../../../components/Button';
 import { GenqupaCtaModal } from '../../../components/GenqupaCtaModal';
@@ -294,11 +295,7 @@ export function RangePage() {
                 }`}
               >
                 <span>Juz 1-29</span>
-                {isUmum ? (
-                  <span className="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">
-                    lock
-                  </span>
-                ) : null}
+                {isUmum ? <AppIcon name="lock" className="h-4 w-4" /> : null}
               </button>
               <button
                 type="button"
@@ -317,20 +314,14 @@ export function RangePage() {
                 }`}
               >
                 <span>Juz &amp; Surat</span>
-                {isUmum ? (
-                  <span className="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">
-                    lock
-                  </span>
-                ) : null}
+                {isUmum ? <AppIcon name="lock" className="h-4 w-4" /> : null}
               </button>
             </div>
 
             {/* Pratinjau rentang terpilih */}
             <StackedCard offset="highlight" className="flex items-center gap-gutter-md bg-surface p-gutter-lg">
               <div className="ink-border inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-yellow-surface">
-                <span className="material-symbols-outlined text-[24px] leading-none text-on-surface" aria-hidden="true">
-                  menu_book
-                </span>
+                <AppIcon name="menu_book" className="h-6 w-6 text-on-surface" />
               </div>
               <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="font-title text-title-md text-on-surface">
@@ -589,9 +580,7 @@ export function RangePage() {
               role="alert"
               className="ink-border flex items-start gap-gutter-sm rounded-card bg-pink-surface p-gutter-md"
             >
-              <span className="material-symbols-outlined text-[22px] leading-none text-error" aria-hidden="true">
-                info
-              </span>
+              <AppIcon name="info" className="mt-0.5 h-[22px] w-[22px] text-error" />
               <p className="font-body text-body-md text-on-surface">
                 <strong className="font-title text-title-md">{modeLabel(mode)} belum bisa dimainkan di rentang ini.</strong>{' '}
                 {availability.reason ?? 'Pilih rentang surat lain.'}
@@ -636,11 +625,7 @@ export function RangePage() {
                     }`}
                   >
                     <span>{count}</span>
-                    {lockedForUmum ? (
-                      <span className="material-symbols-outlined text-[14px] leading-none" aria-hidden="true">
-                        lock
-                      </span>
-                    ) : null}
+                    {lockedForUmum ? <AppIcon name="lock" className="h-3.5 w-3.5" /> : null}
                   </button>
                 );
               })}
@@ -678,9 +663,7 @@ export function RangePage() {
                   isExpertVoice ? 'bg-primary text-on-primary' : 'bg-surface text-on-surface hover:bg-mint-surface'
                 }`}
               >
-                <span className="material-symbols-outlined text-[18px] leading-none" aria-hidden="true">
-                  mic
-                </span>
+                <AppIcon name="mic" className="h-[18px] w-[18px]" />
                 <span>Mode Expert (Suara)</span>
               </button>
             </div>

@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { AppIcon } from './AppIcon';
 
 const ITEMS = [
   { to: '/beranda', label: 'Beranda', icon: 'home' },
@@ -29,13 +30,7 @@ export function BottomNav() {
           >
             {({ isActive }) => (
               <>
-                <span
-                  className="material-symbols-outlined text-[22px] leading-none"
-                  style={isActive ? { fontVariationSettings: "'FILL' 1" } : undefined}
-                  aria-hidden="true"
-                >
-                  {item.icon}
-                </span>
+                <AppIcon name={item.icon} className="h-[22px] w-[22px]" filled={isActive} />
                 <span>{item.label}</span>
               </>
             )}
