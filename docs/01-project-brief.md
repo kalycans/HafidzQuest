@@ -34,7 +34,7 @@ Fitur pendukung:
 - Peta petualangan (juz sebagai pulau, surat sebagai pos).
 - Lentera harian untuk menjaga kebiasaan berlatih.
 - Pengulangan ayat yang salah setelah 1, 3, dan 7 hari.
-- Pilihan rentang hafalan (1/8 sampai full juz) untuk Juz 30 dan Juz 1-29.
+- Pilihan rentang hafalan per surat (Full atau rentang surat) untuk Juz 30 dan Juz 1-29.
 - Pilihan jumlah soal, diambil acak dari bank 50-70 soal.
 - Dua jenis santri: Santri Genqupa (akun dari admin) dan Santri Umum/guest (cukup username).
 - Dashboard admin untuk memantau progres dan mengelola santri.

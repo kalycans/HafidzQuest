@@ -34,7 +34,7 @@ export function GenqupaCtaModal({ open, reason, onClose }: GenqupaCtaModalProps)
   const description =
     reason === 'quota_exhausted'
       ? 'MasyaAllah, kamu sudah menyelesaikan kuota latihan Santri Umum hari ini. Yuk gabung menjadi Santri GenQuPa untuk muraja’ah sepuasnya setiap hari!'
-      : 'Akses Juz 1–29, semua porsi hafalan, dan pilihan hingga 50 soal terbuka penuh untuk Santri GenQuPa bersama pembimbing kelas.';
+      : 'Akses Juz 1–29, semua pilihan rentang surat, dan pilihan hingga 50 soal terbuka penuh untuk Santri GenQuPa bersama pembimbing kelas.';
 
   return (
     <div

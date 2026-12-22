@@ -1,7 +1,12 @@
-import type { Category, Portion, QuizMode, RangeSelection } from '../types/quiz';
+import rawIndex from '../data/quran-index.json';
+import type { QuranIndex } from '../types/quran';
+import type { Category, Portion, QuizMode, RangeSelection, StandardPortion } from '../types/quiz';
+import { parseSurahRangePortion } from './surahRange';
 
 // Label antarmuka berbahasa Indonesia untuk mode, porsi, dan tanggal.
 // Aturan permainan tetap di features/quiz/logic; berkas ini hanya teks tampilan.
+
+const SURAH_NAMES = (rawIndex as unknown as QuranIndex).surahs;
 
 export const MODE_LABELS: Record<QuizMode, string> = {
   sambung_ayat: 'Sambung Ayat',
@@ -28,7 +33,7 @@ export const MODE_INSTRUCTIONS: Record<QuizMode, string> = {
   tebak_surat: 'Pilih nama surat untuk potongan ayat ini:',
 };
 
-export const PORTION_LABELS: Record<Portion, string> = {
+export const PORTION_LABELS: Record<StandardPortion, string> = {
   '1/8': '1/8',
   '1/4': '1/4',
   '1/2_awal': '1/2 Awal',
@@ -36,13 +41,22 @@ export const PORTION_LABELS: Record<Portion, string> = {
   full: 'Full',
 };
 
-export const PORTION_FULL_LABELS: Record<Portion, string> = {
+export const PORTION_FULL_LABELS: Record<StandardPortion, string> = {
   '1/8': '1/8 bagian',
   '1/4': '1/4 bagian',
   '1/2_awal': '1/2 awal',
   '1/2_akhir': '1/2 akhir',
   full: 'satu juz penuh',
 };
+
+function surahRangeLabel(portion: string): string | null {
+  const range = parseSurahRangePortion(portion);
+  if (!range) return null;
+  const from = SURAH_NAMES[range.from - 1]?.name;
+  const to = SURAH_NAMES[range.to - 1]?.name;
+  if (!from || !to) return null;
+  return range.from === range.to ? `QS. ${from}` : `QS. ${from} s.d. QS. ${to}`;
+}
 
 export function modeLabel(mode: QuizMode | string | undefined): string {
   if (mode === 'sambung_ayat' || mode === 'sambung_surat' || mode === 'tebak_surat') {
@@ -67,7 +81,7 @@ export function portionLabel(portion: Portion | string): string {
   if (portion === '1/8' || portion === '1/4' || portion === '1/2_awal' || portion === '1/2_akhir' || portion === 'full') {
     return PORTION_LABELS[portion];
   }
-  return String(portion);
+  return surahRangeLabel(portion) ?? String(portion);
 }
 
 export function categoryLabel(category: Category): string {

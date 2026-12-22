@@ -25,17 +25,39 @@ import {
   isCountAllowed,
   isValidSelection,
   modeAvailability,
-  portionsForCategory,
   resolveRange,
+  surahScope,
   surahsInJuz,
 } from '../logic/range';
-import { modeLabel, PORTION_LABELS, portionLabel } from '../../../lib/quizLabels';
+import { modeLabel, portionLabel } from '../../../lib/quizLabels';
+import { parseSurahRangePortion, surahRangePortion } from '../../../lib/surahRange';
 
 function isQuizMode(value: string | undefined): value is QuizMode {
   return value === 'sambung_ayat' || value === 'sambung_surat' || value === 'tebak_surat';
 }
 
-/** H-05 Pilih Rentang: kategori juz, porsi, nomor juz (1-29), jumlah soal, jumlah pilihan, lalu Mulai. */
+interface SurahBounds {
+  from: number;
+  to: number;
+}
+
+function boundsForScope(category: Category, juz: number): SurahBounds {
+  const scope = surahScope(category, juz, quranIndex);
+  return { from: scope?.first ?? 78, to: scope?.last ?? 114 };
+}
+
+function initialBounds(selection: RangeSelection | null): SurahBounds {
+  const category = selection?.category ?? 'juz30';
+  const juz = category === 'juz_lain' ? (selection?.juz ?? 1) : 30;
+  const scope = surahScope(category, juz, quranIndex);
+  const range = selection ? parseSurahRangePortion(selection.portion) : null;
+  if (scope && range && range.from >= scope.first && range.to <= scope.last) {
+    return { from: range.from, to: range.to };
+  }
+  return boundsForScope(category, juz);
+}
+
+/** H-05 Pilih Rentang: kategori juz, nomor juz (1-29), pilihan surat (Full/rentang), jumlah soal, lalu Mulai. */
 export function RangePage() {
   const params = useParams();
   const navigate = useNavigate();
@@ -46,17 +68,14 @@ export function RangePage() {
   const last = profile?.lastSelection;
   const validLast = last && isValidSelection(last) ? last : null;
   const lastIsLain = validLast?.category === 'juz_lain';
+  const lastHasSurahRange = validLast ? parseSurahRangePortion(validLast.portion) !== null : false;
 
   const [category, setCategory] = useState<Category>(validLast?.category ?? 'juz30');
   const [juzLain, setJuzLain] = useState<number>(lastIsLain ? validLast.juz : 1);
-  const [juz30Portion, setJuz30Portion] = useState<Portion>(
-    validLast?.category === 'juz30' && portionsForCategory('juz30').includes(validLast.portion)
-      ? validLast.portion
-      : '1/2_akhir',
+  const [selectionMode, setSelectionMode] = useState<'full' | 'range'>(
+    lastHasSurahRange ? 'range' : 'full',
   );
-  const [juzLainPortion, setJuzLainPortion] = useState<Portion>(
-    lastIsLain && portionsForCategory('juz_lain').includes(validLast.portion) ? validLast.portion : '1/8',
-  );
+  const [surahBounds, setSurahBounds] = useState<SurahBounds>(() => initialBounds(validLast));
   const [customStartJuz, setCustomStartJuz] = useState<number>(
     validLast?.category === 'custom' ? validLast.juz : 30,
   );
@@ -78,11 +97,17 @@ export function RangePage() {
   const isUmum = profile?.type === 'umum';
   const today = toLocalDateString(new Date());
   const remainingQuota = getUmumRemainingQuota(profile, today);
-  const UMUM_ALLOWED_PORTIONS: readonly Portion[] = ['1/8', '1/4', '1/2_akhir'];
+  const activeJuz = category === 'juz30' ? 30 : juzLain;
+  const scope = useMemo(() => surahScope(category, activeJuz, quranIndex), [category, activeJuz]);
+  const scopeSurahs = scope?.surahs ?? [];
+  const fromSurah = Math.min(Math.max(surahBounds.from, scope?.first ?? 78), scope?.last ?? 114);
+  const toSurah = Math.min(Math.max(surahBounds.to, fromSurah), scope?.last ?? 114);
+  const portion: Portion =
+    selectionMode === 'full' ? 'full' : surahRangePortion(fromSurah, toSurah);
 
   const selection = useMemo<RangeSelection>(() => {
     if (category === 'juz30') {
-      return { category: 'juz30', juz: 30, portion: juz30Portion };
+      return { category: 'juz30', juz: 30, portion };
     }
     if (category === 'custom') {
       return {
@@ -94,17 +119,8 @@ export function RangePage() {
         portion: 'full',
       };
     }
-    return { category: 'juz_lain', juz: juzLain, portion: juzLainPortion };
-  }, [
-    category,
-    juz30Portion,
-    juzLain,
-    juzLainPortion,
-    customStartJuz,
-    customEndJuz,
-    customStartSurah,
-    customEndSurah,
-  ]);
+    return { category: 'juz_lain', juz: juzLain, portion };
+  }, [category, portion, juzLain, customStartJuz, customEndJuz, customStartSurah, customEndSurah]);
 
   const startJuzSurahs = useMemo(
     () => surahsInJuz(customStartJuz, quranIndex),
@@ -140,14 +156,28 @@ export function RangePage() {
 
   const startMeta = range ? surahMetaOf(range.start.s) : undefined;
   const endMeta = range ? surahMetaOf(range.end.s) : undefined;
-  const activePortion = category === 'juz30' ? juz30Portion : juzLainPortion;
-  const setActivePortion = (portion: Portion) => {
-    if (category === 'juz30') setJuz30Portion(portion);
-    else setJuzLainPortion(portion);
-  };
-  const portions = portionsForCategory(category);
   const disabledCounts = choices.options.filter((opt) => !opt.enabled);
   const maxAvailable = choices.available.length > 0 ? Math.max(...choices.available) : 0;
+
+  const resetBoundsFor = (nextCategory: Category, nextJuz: number) => {
+    setSurahBounds(boundsForScope(nextCategory, nextJuz));
+  };
+
+  const handleFromChange = (value: number) => {
+    const nextFrom = Math.min(Math.max(value, scope?.first ?? 78), scope?.last ?? 114);
+    setSurahBounds((current) => ({
+      from: nextFrom,
+      to: Math.max(nextFrom, Math.min(Math.max(current.to, nextFrom), scope?.last ?? 114)),
+    }));
+  };
+
+  const handleToChange = (value: number) => {
+    const nextTo = Math.min(Math.max(value, scope?.first ?? 78), scope?.last ?? 114);
+    setSurahBounds((current) => ({
+      from: Math.min(Math.max(current.from, scope?.first ?? 78), nextTo),
+      to: nextTo,
+    }));
+  };
 
   const navigateToPlay = () => {
     if (!canStart) return;
@@ -236,7 +266,10 @@ export function RangePage() {
               <button
                 type="button"
                 aria-pressed={category === 'juz30'}
-                onClick={() => setCategory('juz30')}
+                onClick={() => {
+                  setCategory('juz30');
+                  resetBoundsFor('juz30', 30);
+                }}
                 className={`press inline-flex min-h-12 items-center justify-center rounded-full px-gutter-sm font-label text-label-md sm:text-label-lg ${
                   category === 'juz30' ? 'ink-border bg-primary text-on-primary' : 'bg-mint-surface text-on-mint-surface'
                 }`}
@@ -252,6 +285,7 @@ export function RangePage() {
                     return;
                   }
                   setCategory('juz_lain');
+                  resetBoundsFor('juz_lain', juzLain);
                 }}
                 className={`press inline-flex min-h-12 items-center justify-center gap-1 rounded-full px-gutter-sm font-label text-label-md sm:text-label-lg ${
                   category === 'juz_lain'
@@ -456,7 +490,10 @@ export function RangePage() {
                     type="button"
                     aria-pressed={juzLain === n}
                     aria-label={`Juz ${n}`}
-                    onClick={() => setJuzLain(n)}
+                    onClick={() => {
+                      setJuzLain(n);
+                      resetBoundsFor('juz_lain', n);
+                    }}
                     className={`press ink-border inline-flex min-h-12 items-center justify-center rounded-full font-label text-label-lg tabular-nums ${
                       juzLain === n
                         ? 'bg-primary text-on-primary'
@@ -470,44 +507,79 @@ export function RangePage() {
             </section>
           ) : null}
 
-          {/* Porsi bagian (untuk opsi cepat Juz 30 / Juz 1-29) */}
+          {/* Pilihan surat: Full atau rentang surat (Juz 30 / Juz 1-29) */}
           {category !== 'custom' ? (
-            <section aria-label="Porsi hafalan" className="flex flex-col gap-gutter-sm">
-              <h2 className="font-title text-title-md text-on-surface">Porsi bagian</h2>
-              <div className="flex flex-wrap gap-gutter-sm">
-                {portions.map((portion) => {
-                  const active = activePortion === portion;
-                  const lockedForUmum = isUmum && !UMUM_ALLOWED_PORTIONS.includes(portion);
-                  return (
-                    <button
-                      key={portion}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => {
-                        if (lockedForUmum) {
-                          setCtaModal('locked_feature');
-                          return;
-                        }
-                        setActivePortion(portion);
-                      }}
-                      className={`press ink-border inline-flex min-h-12 items-center justify-center gap-1 rounded-full px-gutter-lg font-label text-label-lg ${
-                        active
-                          ? 'bg-primary text-on-primary'
-                          : lockedForUmum
-                            ? 'border-dashed bg-surface-subtle text-on-surface-variant'
-                            : 'bg-surface text-on-surface hover:bg-mint-surface'
-                      }`}
-                    >
-                      <span>{PORTION_LABELS[portion]}</span>
-                      {lockedForUmum ? (
-                        <span className="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">
-                          lock
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })}
+            <section aria-label="Pilihan surat" className="flex flex-col gap-gutter-sm">
+              <h2 className="font-title text-title-md text-on-surface">Pilih surat</h2>
+              <p className="font-body text-body-md text-on-surface-variant">
+                Pilih seluruh {category === 'juz30' ? 'Juz 30' : `Juz ${juzLain}`} atau tentukan sendiri dari
+                surat apa sampai surat apa sesuai hafalanmu.
+              </p>
+              <div className="flex flex-wrap gap-gutter-sm" role="group" aria-label="Cara memilih surat">
+                <button
+                  type="button"
+                  aria-pressed={selectionMode === 'full'}
+                  onClick={() => setSelectionMode('full')}
+                  className={`press ink-border inline-flex min-h-12 items-center justify-center rounded-full px-gutter-lg font-label text-label-lg ${
+                    selectionMode === 'full'
+                      ? 'bg-primary text-on-primary'
+                      : 'bg-surface text-on-surface hover:bg-mint-surface'
+                  }`}
+                >
+                  Full
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={selectionMode === 'range'}
+                  onClick={() => setSelectionMode('range')}
+                  className={`press ink-border inline-flex min-h-12 items-center justify-center rounded-full px-gutter-lg font-label text-label-lg ${
+                    selectionMode === 'range'
+                      ? 'bg-primary text-on-primary'
+                      : 'bg-surface text-on-surface hover:bg-mint-surface'
+                  }`}
+                >
+                  Pilih rentang surat
+                </button>
               </div>
+
+              {selectionMode === 'range' ? (
+                <div className="grid grid-cols-1 gap-gutter-md min-[400px]:grid-cols-2">
+                  <label className="flex flex-col gap-gutter-xs">
+                    <span className="font-label text-label-md text-on-surface">Dari surat</span>
+                    <select
+                      aria-label="Surat awal"
+                      value={fromSurah}
+                      onChange={(event) => handleFromChange(Number(event.target.value))}
+                      className="ink-border min-h-12 w-full rounded-field bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"
+                    >
+                      {scopeSurahs.map((s) => (
+                        <option key={s} value={s}>
+                          {s}. {surahMetaOf(s)?.name ?? `Surat ${s}`}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="flex flex-col gap-gutter-xs">
+                    <span className="font-label text-label-md text-on-surface">Sampai surat</span>
+                    <select
+                      aria-label="Surat akhir"
+                      value={toSurah}
+                      onChange={(event) => handleToChange(Number(event.target.value))}
+                      className="ink-border min-h-12 w-full rounded-field bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"
+                    >
+                      {scopeSurahs.map((s) => (
+                        <option key={s} value={s}>
+                          {s}. {surahMetaOf(s)?.name ?? `Surat ${s}`}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              ) : (
+                <p className="ink-border rounded-card bg-surface-subtle px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">
+                  Seluruh bagian {category === 'juz30' ? 'Juz 30' : `Juz ${juzLain}`} akan dimainkan.
+                </p>
+              )}
             </section>
           ) : null}
 
@@ -522,7 +594,7 @@ export function RangePage() {
               </span>
               <p className="font-body text-body-md text-on-surface">
                 <strong className="font-title text-title-md">{modeLabel(mode)} belum bisa dimainkan di rentang ini.</strong>{' '}
-                {availability.reason ?? 'Pilih rentang atau porsi lain.'}
+                {availability.reason ?? 'Pilih rentang surat lain.'}
               </p>
             </div>
           ) : null}
@@ -652,7 +724,15 @@ export function RangePage() {
             </p>
           ) : (
             <p className="text-center font-body text-body-md text-on-surface-variant">
-              {modeLabel(mode)} · {category === 'juz30' ? 'Juz 30' : `Juz ${juzLain}`} · {portionLabel(activePortion)},{' '}
+              {modeLabel(mode)} ·{' '}
+              {category === 'juz30'
+                ? 'Juz 30'
+                : category === 'custom'
+                  ? customStartJuz === customEndJuz
+                    ? `Juz ${customStartJuz}`
+                    : `Juz ${customStartJuz} s.d. Juz ${customEndJuz}`
+                  : `Juz ${juzLain}`}{' '}
+              · {portionLabel(selection.portion)},{' '}
               {choices.forcedCount !== null ? `${bankSize} soal` : `${effectiveCount} soal`}
             </p>
           )}

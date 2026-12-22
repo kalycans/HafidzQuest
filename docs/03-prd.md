@@ -94,22 +94,17 @@ Semua rentang bisa langsung dipilih, tanpa syarat buka.
 
 | Pilihan | Cakupan |
 | --- | --- |
-| 1/8 Juz 30 | 1 rub' terakhir, dihitung dari An-Nas ke belakang |
-| 1/4 Juz 30 | 2 rub' terakhir |
-| 1/2 Awal | An-Naba' s.d. Al-Insyiqaq (78-84) |
-| 1/2 Akhir | Al-Buruj s.d. An-Nas (85-114), pilihan utama pemula |
 | Full | An-Naba' s.d. An-Nas (78-114) |
+| Pilih rentang surat | Dari surat awal sampai surat akhir pilihan anak di antara surat 78-114, memakai surat utuh |
 
-Pilihan 1/2 dibagi menurut surat. Pembagian hizb mushaf berbeda: [hizb 59 berakhir di At-Tariq dan hizb 60 mulai dari Al-A'la](https://wikiwand.com/en/Hizb).
-
-**Kategori B: Juz 1-29** (anak memilih nomor juz, lalu porsinya)
+**Kategori B: Juz 1-29** (anak memilih nomor juz, lalu memilih surat)
 
 | Pilihan | Cakupan |
 | --- | --- |
-| 1/8 Juz Awal | Rub' 1 |
-| 1/4 Juz Awal | Rub' 1-2 |
-| 1/2 Juz Awal | Hizb pertama (rub' 1-4) |
-| Full Juz | Seluruh ayat dalam juz |
+| Full | Seluruh ayat dalam juz |
+| Pilih rentang surat | Dari surat awal sampai surat akhir pilihan anak di antara surat yang ada di juz itu, memakai surat utuh |
+
+Pilihan lama (`1/8`, `1/4`, `1/2_awal`, `1/2_akhir`) tetap dibaca agar riwayat dan pengaturan terakhir yang sudah tersimpan tidak hilang.
 
 ### User stories utama
 
@@ -141,7 +136,7 @@ Admin          : Login → Kelola santri → Lihat progres
 ### Rentang hafalan
 | ID | Persyaratan |
 | --- | --- |
-| FR-07 | Anak memilih Juz 30 atau Juz 1-29, lalu porsi rentangnya. |
+| FR-07 | Anak memilih Juz 30 atau Juz 1-29, lalu memilih Full atau rentang surat (dari surat sampai surat). |
 | FR-08 | Sistem mengingat mode dan rentang terakhir tiap anak; mode yang tidak bisa dimainkan pada suatu rentang dinonaktifkan dengan penjelasan. |
 
 ### Permainan
@@ -242,7 +237,7 @@ Admin          : Login → Kelola santri → Lihat progres
 | AC-01 | F-02 | Pengguna umum baru dan orang tua setuju | Membuat username | Bisa langsung bermain tanpa akun |
 | AC-02 | F-03 | Akun Genqupa dibuat admin dan perangkat online | Santri memasukkan username dan PIN | Beranda tampil dengan profilnya |
 | AC-03 | F-03 | PIN salah atau akun nonaktif | Santri mencoba masuk | Pesan kesalahan tampil dan tidak ada data yang terbuka |
-| AC-04 | F-04 | Anak memilih Juz dan porsi | Sesi dimulai | Semua soal berasal dari rentang itu |
+| AC-04 | F-04 | Anak memilih Juz dan surat (Full atau rentang surat) | Sesi dimulai | Semua soal berasal dari rentang itu |
 | AC-05 | F-05 | Rentang dipilih | Anak memulai Sambung Ayat | Tiap soal punya 3-4 pilihan berbeda dengan tepat 1 benar |
 | AC-06 | F-05 | Soal Sambung Ayat dibuat | Sistem memilih ayat | Ayat terakhir surat tidak pernah terpilih |
 | AC-07 | F-15 | Rentang memuat minimal 2 surat | Anak menjawab benar di Tebak Nama Surat | Jumlah ayat surat tampil |

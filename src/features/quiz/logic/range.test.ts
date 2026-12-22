@@ -13,10 +13,12 @@ import {
   portionsForCategory,
   resolveRange,
   rubsForSelection,
+  surahScope,
   surahsInJuz,
 } from './range';
 import { bankSizeForSelection as bankSizeFromBank, candidateCountForSelection } from './bank';
 import { juz30, juzLain, sel, testIndex } from './testUtils';
+import { surahRangePortion } from '../../../lib/surahRange';
 
 function surahName(s: number): string {
   return testIndex.surahs[s - 1].name;
@@ -155,6 +157,88 @@ describe('resolveRange', () => {
     expect(resolveRange(sel('juz30', 29, 'full'), testIndex)).toBeNull();
     expect(resolveRange(juzLain(1, '1/2_akhir'), testIndex)).toBeNull();
     expect(resolveRange(sel('juz_lain', 31, 'full'), testIndex)).toBeNull();
+  });
+});
+
+describe('pemilihan surat (Full atau rentang surat)', () => {
+  it('menerima rentang surat yang sah dan menolak yang rusak atau di luar cakupan', () => {
+    expect(isValidSelection(juz30(surahRangePortion(78, 114)))).toBe(true);
+    expect(isValidSelection(juz30(surahRangePortion(85, 114)))).toBe(true);
+    expect(isValidSelection(juzLain(1, surahRangePortion(1, 2)))).toBe(true);
+    expect(isValidSelection(juz30(surahRangePortion(77, 114)))).toBe(false);
+    expect(isValidSelection(juz30(surahRangePortion(114, 78)))).toBe(false);
+    expect(isValidSelection({ category: 'juz30', juz: 30, portion: 'surat:78-115' } as never)).toBe(false);
+    expect(isValidSelection({ category: 'juz30', juz: 30, portion: 'surat:78' } as never)).toBe(false);
+  });
+
+  it('surahScope mengikuti juz yang dipilih', () => {
+    expect(surahScope('juz30', 30, testIndex)).toMatchObject({ first: 78, last: 114 });
+    expect(surahScope('juz30', 30, testIndex)?.surahs).toEqual(span(78, 114));
+    expect(surahScope('juz_lain', 29, testIndex)).toMatchObject({ first: 67, last: 77 });
+    expect(surahScope('juz_lain', 2, testIndex)).toMatchObject({ first: 2, last: 2 });
+    expect(surahScope('juz_lain', 30, testIndex)).toBeNull();
+  });
+
+  it('rentang surat Juz 30 memakai surat utuh dan tanpa rub\'', () => {
+    const selection = juz30(surahRangePortion(85, 114));
+    const range = resolveRange(selection, testIndex)!;
+    expect(range.selection).toEqual(selection);
+    expect(range.surahs).toEqual(span(85, 114));
+    expect(range.rubs).toEqual([]);
+    expect(range.bySurah).toBe(true);
+    expect(range.start).toEqual({ s: 85, a: 1 });
+    expect(range.end).toEqual({ s: 114, a: countOf(114) });
+    expect(range.ayahCount).toBe(sumAyahs(span(85, 114)));
+    expect(range.contains(85, 1)).toBe(true);
+    expect(range.contains(85, 0)).toBe(false);
+    expect(range.contains(114, countOf(114))).toBe(true);
+    expect(range.contains(114, countOf(114) + 1)).toBe(false);
+    expect(range.contains(84, 1)).toBe(false);
+    expect(rubsForSelection(selection, testIndex)).toEqual([]);
+
+    const single = resolveRange(juz30(surahRangePortion(114, 114)), testIndex)!;
+    expect(single.surahs).toEqual([114]);
+    expect(single.start).toEqual({ s: 114, a: 1 });
+    expect(single.end).toEqual({ s: 114, a: countOf(114) });
+  });
+
+  it('rentang surat Juz 1-29 mengambil surat utuh di dalam juz tersebut', () => {
+    const juz1 = resolveRange(juzLain(1, surahRangePortion(1, 2)), testIndex)!;
+    expect(juz1.surahs).toEqual([1, 2]);
+    expect(juz1.start).toEqual({ s: 1, a: 1 });
+    expect(juz1.end).toEqual({ s: 2, a: countOf(2) });
+    expect(juz1.ayahCount).toBe(countOf(1) + countOf(2));
+    expect(rubsForSelection(juzLain(1, surahRangePortion(1, 2)), testIndex)).toEqual([]);
+
+    const juz29 = resolveRange(juzLain(29, surahRangePortion(67, 69)), testIndex)!;
+    expect(juz29.surahs).toEqual([67, 68, 69]);
+    expect(juz29.start).toEqual({ s: 67, a: 1 });
+    expect(juz29.end).toEqual({ s: 69, a: countOf(69) });
+
+    expect(resolveRange(juzLain(2, surahRangePortion(1, 2)), testIndex)).toBeNull();
+    expect(resolveRange(juz30(surahRangePortion(77, 78)), testIndex)).toBeNull();
+  });
+
+  it('ketersediaan mode mengikuti surat yang dipilih', () => {
+    const single = allModeAvailability(juz30(surahRangePortion(78, 78)), testIndex);
+    expect(single.sambung_ayat.enabled).toBe(true);
+    expect(single.sambung_surat.enabled).toBe(true);
+    expect(single.tebak_surat.enabled).toBe(false);
+    expect(single.tebak_surat.reason).toContain('2 surat');
+
+    const pasangan = allModeAvailability(juz30(surahRangePortion(78, 79)), testIndex);
+    expect(ALL_MODES.every((mode) => pasangan[mode].enabled)).toBe(true);
+
+    const anNas = allModeAvailability(juz30(surahRangePortion(114, 114)), testIndex);
+    expect(anNas.sambung_ayat.enabled).toBe(true);
+    expect(anNas.sambung_surat.enabled).toBe(false);
+    expect(anNas.sambung_surat.reason).toContain('akhir surat');
+  });
+
+  it('bank soal rentang surat memakai kandidat surat terpilih', () => {
+    expect(bankSizeFromBank('sambung_surat', juz30(surahRangePortion(100, 114)), testIndex)).toBe(14);
+    expect(candidateCountForSelection('sambung_ayat', juz30(surahRangePortion(114, 114)), testIndex)).toBe(5);
+    expect(bankSizeFromBank('sambung_surat', juzLain(29, surahRangePortion(67, 69)), testIndex)).toBe(3);
   });
 });
 

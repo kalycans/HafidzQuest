@@ -1,6 +1,7 @@
 import rawIndex from '../../data/quran-index.json';
 import type { Ayah, QuranIndex, QuranSource, SurahText } from '../../types/quran';
 import type { RangeSelection } from '../../types/quiz';
+import { parseSurahRangePortion } from '../../lib/surahRange';
 
 // Satu pintu ke data Al-Qur'an (NFR-14). Teks dan terjemahan berasal dari EQuran.id v2,
 // audio ayat dari EveryAyah (Khalifah Al Tunaiji), glyph QPC V2 dari Quran.com API;
@@ -194,6 +195,11 @@ function addNeighbors(out: Set<number>, from: number, to: number, radius: number
  */
 export function surahNumbersForSelection(selection: RangeSelection): number[] {
   const out = new Set<number>();
+  const surahRange = parseSurahRangePortion(selection.portion);
+  if (surahRange) {
+    addNeighbors(out, surahRange.from, surahRange.to, 2);
+    return [...out].sort((a, b) => a - b);
+  }
   if (selection.category === 'juz30') {
     if (selection.portion === '1/8' || selection.portion === '1/4') {
       const firstRub = selection.portion === '1/8' ? 240 : 239;

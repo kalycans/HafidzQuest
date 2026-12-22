@@ -126,7 +126,7 @@ PK = Primary Key, FK = Foreign Key, UK = Unique.
 | mode | text | Tidak | | `sambung_ayat`, `sambung_surat`, `tebak_surat` |
 | category | text | Tidak | | `juz30`, `juz_lain` |
 | juz_number | smallint | Tidak | | 1-30; harus 30 jika `juz30` |
-| portion | text | Tidak | | `1/8`, `1/4`, `1/2_awal`, `1/2_akhir`, `full` |
+| portion | text | Tidak | | `full`, `surat:<awal>-<akhir>`; nilai lama `1/8`, `1/4`, `1/2_awal`, `1/2_akhir` tetap dibaca |
 | option_count | smallint | Tidak | | 3 atau 4 |
 | question_count | smallint | Tidak | | Jumlah soal sesi, 1-50 |
 | is_challenge | boolean | Tidak | | Label disembunyikan |
@@ -134,7 +134,7 @@ PK = Primary Key, FK = Foreign Key, UK = Unique.
 | local_date | date | Tidak | | Tanggal perangkat, untuk lentera (BR-10) |
 | synced_at | timestamptz | Tidak | | Default `now()` |
 
-Untuk Juz 1-29, `portion` hanya `1/8`, `1/4`, `1/2_awal`, atau `full`.
+Untuk Juz 1-29, `portion` baru memakai `full` atau `surat:<awal>-<akhir>`. Rentang surat memakai nomor surat utuh yang berada di juz terpilih; nilai porsi lama tetap diterima untuk data yang sudah tersimpan.
 
 ### `answers`
 | Kolom | Tipe | Null | Key | Keterangan |

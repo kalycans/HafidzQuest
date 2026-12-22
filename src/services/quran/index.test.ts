@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RangeSelection } from '../../types/quiz';
 import type { QuranIndex, SurahText } from '../../types/quran';
+import { surahRangePortion } from '../../lib/surahRange';
 
 // Memuat data nyata hasil scripts/fetch-quran.mjs; tidak ada teks ayat yang diketik di tes (NFR-13).
 
@@ -77,6 +78,24 @@ describe('bundel Juz 30', () => {
     expect(source.surah(76)?.nomor).toBe(76);
     expect(source.surah(114)?.nomor).toBe(114);
     expect(calls).toEqual(['/data/juz30.json']);
+  });
+
+  it('rentang surat memuat surat terpilih beserta tetangga untuk pengecoh', async () => {
+    const quran = await loadQuran();
+    const juz30 = quran.surahNumbersForSelection({
+      category: 'juz30',
+      juz: 30,
+      portion: surahRangePortion(100, 114),
+    });
+    expect(juz30[0]).toBe(98);
+    expect(juz30[juz30.length - 1]).toBe(114);
+
+    const juz1 = quran.surahNumbersForSelection({
+      category: 'juz_lain',
+      juz: 1,
+      portion: surahRangePortion(1, 2),
+    });
+    expect(juz1).toEqual([1, 2, 3, 4]);
   });
 
   it('mengosongkan cache bundel yang gagal agar percobaan berikutnya memuat ulang', async () => {
