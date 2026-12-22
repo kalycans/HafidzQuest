@@ -1,12 +1,5 @@
 @import "tailwindcss";
-
-@font-face {
-  font-family: "Uthmanic Hafs";
-  src: url("/fonts/UthmanicHafs1Ver18.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+@import "./qpc-v2.css";
 
 @theme {
   /* Palet: docs/design.md + docs/stitch (satu warna dasar per permukaan, tanpa gradien). */
@@ -39,7 +32,7 @@
   --font-title: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   --font-label: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-ayah: "Uthmanic Hafs", "Scheherazade New", "Amiri", serif;
+  --font-ayah: "Scheherazade New", "Amiri", serif;
 
   --text-display-lg: 36px;
   --text-display-lg--line-height: 42px;
@@ -159,7 +152,7 @@
     box-shadow: 3px 3px 0 0 var(--color-ink);
   }
 
-  /* Teks ayat: Uthmanic Hafs, RTL, minimal 28 px, tanpa letter-spacing. */
+  /* Teks ayat: QPC V2 Font per halaman mushaf, RTL, minimal 28 px, tanpa letter-spacing. */
   .ayah {
     font-family: var(--font-ayah);
     font-weight: 400;

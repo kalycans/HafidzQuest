@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { PageBody, PageShell } from '../../../app/PageShell';
+import { AyahText } from '../../../components/AyahText';
 import { BackHeader } from '../../../components/BackHeader';
 import { Button, LinkButton } from '../../../components/Button';
 import { LitLantern } from '../../../components/Lantern';
@@ -152,8 +153,13 @@ interface ResultScreenProps {
   onReplay: () => void;
 }
 
+interface RepeatLine {
+  arab: string;
+  glyph?: Question['prompt'][number]['glyph'];
+}
+
 interface RepeatContent {
-  arabLines: string[];
+  arabLines: RepeatLine[];
   note?: string;
   audioUrls: string[];
 }
@@ -163,12 +169,12 @@ function repeatContentOf(question: Question): RepeatContent {
   const correct = question.options.find((option) => option.key === question.correctKey);
   if (correct?.kind === 'ayah') {
     return {
-      arabLines: [correct.text],
+      arabLines: [{ arab: correct.text, glyph: correct.glyph }],
       audioUrls: correct.audio ? [correct.audio] : [],
     };
   }
   return {
-    arabLines: question.prompt.map((ayah) => ayah.arab),
+    arabLines: question.prompt.map((ayah) => ({ arab: ayah.arab, glyph: ayah.glyph })),
     note: correct ? `Jawaban: ${correct.text}` : undefined,
     audioUrls: question.prompt.map((ayah) => ayah.audio),
   };
@@ -302,14 +308,12 @@ function RepeatItemCard({ item, playing, onPlay }: RepeatItemCardProps) {
           </span>
         </div>
         {content.arabLines.map((line, index) => (
-          <p
+          <AyahText
             key={`${item.question.key}:${index}`}
-            dir="rtl"
-            lang="ar"
+            arab={line.arab}
+            glyph={line.glyph}
             className="ayah w-full break-words"
-          >
-            {line}
-          </p>
+          />
         ))}
         {content.note ? (
           <p className="font-body text-body-md text-on-surface-variant">{content.note}</p>

@@ -202,7 +202,7 @@ Admin          : Login → Kelola santri → Lihat progres
 
 | ID | Aturan |
 | --- | --- |
-| BR-01 | Sumber utama teks dan audio adalah EQuran.id API v2 (qari default: ID 05, Misyari Rasyid Al-Afasi); Al Quran Cloud menjadi cadangan. |
+| BR-01 | Teks dan terjemahan bersumber dari EQuran.id API v2; audio per ayat dari EveryAyah dengan qari Khalifah Al Tunaiji; glyph dan font ayat memakai QPC V2 Font; metadata juz/rub' dari Al Quran Cloud. |
 | BR-17 | Data latihan disimpan di server sampai pengguna menghapus profil atau akunnya. |
 | BR-18 | Jika kandidat soal kurang dari 50, bank memakai semua yang ada, dan pilihan jumlah yang melebihinya dinonaktifkan. Jika kurang dari 10, sesi memakai semuanya. |
 | BR-19 | Setelah semua soal di bank pernah muncul, bank diperbarui dengan mengutamakan ayat yang belum pernah keluar. |
@@ -269,7 +269,8 @@ Admin          : Login → Kelola santri → Lihat progres
 | Usia pengguna | TK sampai SMP, sekitar 3-15 tahun |
 | Pembagian 1/2 Juz 30 | Per surat |
 | 1/8 dan 1/4 "dari awal" | Tidak diperlukan |
-| Qari default | Bebas; dipakai ID 05 (Misyari Rasyid Al-Afasi) |
+| Qari | Khalifah Al Tunaiji (EveryAyah 64 kbps) |
+| Font ayat | QPC V2 Font (KFGQPC, per halaman mushaf) |
 | Penyimpanan data | Sampai pengguna menghapus akun atau profilnya |
 
 **Masih terbuka:**

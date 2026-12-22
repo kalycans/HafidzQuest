@@ -4,7 +4,7 @@ PWA kuis muraja'ah Al-Qur'an untuk anak tahfidz usia 3-15 tahun. Anak menjawab s
 
 ## Status
 
-Versi lokal sudah bisa dimainkan sebagai Santri Umum: buat atau pilih profil, mainkan tiga mode kuis dengan teks dan audio dari data EQuran.id, lihat hasil serta ayat untuk diulang, lalu kelola profil di perangkat (IndexedDB). Kerangka PWA sudah di-precache sehingga Beranda dan sesi yang sedang berjalan tetap terbuka saat offline.
+Versi lokal sudah bisa dimainkan sebagai Santri Umum: buat atau pilih profil, mainkan tiga mode kuis dengan teks Arab QPC V2 Font dan audio ayat Khalifah Al Tunaiji, lihat hasil serta ayat untuk diulang, lalu kelola profil di perangkat (IndexedDB). Kerangka PWA sudah di-precache sehingga Beranda dan sesi yang sedang berjalan tetap terbuka saat offline.
 
 Yang belum tersambung: login Santri Genqupa, login dan dashboard admin (menunggu proyek Supabase), serta alur unduh materi offline dan sinkronisasi. Halaman terkait menampilkan keadaan "belum tersambung" apa adanya. Rincian ada di `docs/11-project-structure.md`.
 
@@ -26,8 +26,8 @@ Yang belum tersambung: login Santri Genqupa, login dan dashboard admin (menunggu
 │   ├── 12-development-roadmap.md
 │   ├── design.md       kontrak tampilan (warna, font, komponen)
 │   └── stitch/         mockup HTML referensi dari Stitch
-├── public/             ikon PWA, font Uthmanic Hafs, data 114 surah + bundel Juz 30
-├── scripts/            pembuat data EQuran.id dan ikon PWA
+├── public/             ikon PWA, data 114 surah + bundel Juz 30 (teks, audio, glyph QPC V2)
+├── scripts/            pembuat data Al-Qur'an, CSS font QPC V2, dan ikon PWA
 ├── src/                aplikasi React (app, features, services, components, dll.)
 ├── supabase/           belum dibuat (menunggu backend Supabase)
 ├── tests/              belum dibuat (pengujian end-to-end)
@@ -54,4 +54,4 @@ Lalu buka pull request di GitHub. Jangan commit langsung ke `main`. Jangan perna
 
 ## Sumber Al-Qur'an
 
-Teks dan audio dari EQuran.id API v2 (qari default ID 05), cadangan Al Quran Cloud. Teks ayat tidak boleh diketik ulang atau dibuat model.
+Teks dan terjemahan dari EQuran.id API v2. Audio per ayat dari EveryAyah dengan qari **Khalifah Al Tunaiji** (64 kbps). Teks ayat ditampilkan memakai **QPC V2 Font** (KFGQPC) per halaman mushaf; kode glyph dan nomor halaman dari Quran.com API, berkas font dari Quran Foundation. Metadata juz/rub' dari Al Quran Cloud. Teks ayat tidak boleh diketik ulang atau dibuat model.

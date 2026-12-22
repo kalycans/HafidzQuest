@@ -78,7 +78,7 @@ Juz 30 mencakup surat 78-114, jadi MVP cukup mengunduh 37 surat lalu menyimpanny
 | PWA dan offline | vite-plugin-pwa (Workbox) | [GitHub](https://github.com/vite-pwa/vite-plugin-pwa) |
 | Simpanan lokal | IndexedDB | developer.mozilla.org |
 | Login, database | Supabase (aktifkan Row Level Security) | supabase.com/docs |
-| Font Arab | Uthmanic Hafs (KFGQPC) | [QuranEnc](https://quranenc.com/home/api) |
+| Font Arab | QPC V2 Font (KFGQPC), 604 halaman | [Quran Foundation](https://verses.quran.foundation/) |
 
 PWA butuh HTTPS agar service worker berjalan.
 

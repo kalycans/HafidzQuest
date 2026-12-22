@@ -1,4 +1,4 @@
-import type { AyahRef } from './quran';
+import type { AyahRef, GlyphRun } from './quran';
 
 // Tipe bersama untuk kuis. Mengacu docs/03-prd.md dan docs/07-database-design.md.
 
@@ -22,6 +22,8 @@ export interface Option {
   a?: number;
   /** Teks Arab ayat (dari API) atau nama surat. */
   text: string;
+  /** Kode glyph QPC V2 untuk opsi ayat. */
+  glyph?: GlyphRun[];
   /** Audio ayat; tidak ada untuk opsi nama surat. */
   audio?: string;
 }
@@ -30,6 +32,7 @@ export interface PromptAyah {
   s: number;
   a: number;
   arab: string;
+  glyph?: GlyphRun[];
   audio: string;
 }
 

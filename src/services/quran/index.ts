@@ -2,8 +2,9 @@ import rawIndex from '../../data/quran-index.json';
 import type { Ayah, QuranIndex, QuranSource, SurahText } from '../../types/quran';
 import type { RangeSelection } from '../../types/quiz';
 
-// Satu pintu ke data Al-Qur'an (NFR-14). Teks dan audio berasal dari EQuran.id v2
-// yang sudah diunduh ke public/data/surah/ oleh scripts/fetch-quran.mjs (BR-01, NFR-13).
+// Satu pintu ke data Al-Qur'an (NFR-14). Teks dan terjemahan berasal dari EQuran.id v2,
+// audio ayat dari EveryAyah (Khalifah Al Tunaiji), glyph QPC V2 dari Quran.com API;
+// semuanya disimpan ke public/data/surah/ oleh scripts/fetch-quran.mjs (BR-01, NFR-13).
 
 export const quranIndex = rawIndex as unknown as QuranIndex;
 
@@ -62,9 +63,22 @@ function validateSurah(n: number, data: unknown): SurahText {
     throw new QuranLoadError('invalid', `Data surat ${n} tidak lengkap. Coba muat ulang.`);
   }
   for (const ayah of surah.ayat) {
+    const glyph = ayah?.glyph;
+    const glyphValid =
+      Array.isArray(glyph) &&
+      glyph.length > 0 &&
+      glyph.every(
+        (run) =>
+          Number.isInteger(run?.p) &&
+          run.p >= 1 &&
+          run.p <= 604 &&
+          typeof run?.t === 'string' &&
+          run.t.length > 0,
+      );
     if (
       typeof ayah?.arab !== 'string' ||
       ayah.arab.length === 0 ||
+      !glyphValid ||
       typeof ayah.audio !== 'string' ||
       ayah.audio.length === 0
     ) {

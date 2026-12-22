@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { PageBody, PageShell } from '../../../app/PageShell';
+import { AyahText } from '../../../components/AyahText';
 import { BackHeader } from '../../../components/BackHeader';
 import { Button } from '../../../components/Button';
 import { LoadingState, ErrorState } from '../../../components/States';
@@ -151,14 +152,12 @@ function PlayScreen({ session, advancing, actionError, onChoose, onNext }: PlayS
 
               <div className="ink-border flex w-full flex-col items-center justify-center gap-gutter-md rounded-card bg-mint-surface p-gutter-lg">
                 {question.prompt.map((ayah, index) => (
-                  <p
+                  <AyahText
                     key={`${ayah.s}:${ayah.a}:${index}`}
-                    dir="rtl"
-                    lang="ar"
+                    arab={ayah.arab}
+                    glyph={ayah.glyph}
                     className="ayah ayah-lg w-full text-center"
-                  >
-                    {ayah.arab}
-                  </p>
+                  />
                 ))}
               </div>
 

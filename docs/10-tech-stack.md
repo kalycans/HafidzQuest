@@ -15,8 +15,8 @@ Mengacu pada `03-prd.md`, `06-system-architecture.md`, dan `07-database-design.m
 | Backend | Supabase (REST API, fungsi database, Edge Functions) | Tidak perlu mengelola server |
 | Database | PostgreSQL (Supabase) | Relasional, dengan Row Level Security |
 | Authentication | Supabase Auth | Mendukung email dan anonymous sign-in |
-| API Al-Qur'an | EQuran.id v2, cadangan Al Quran Cloud | Sesuai BR-01 |
-| Font | Nunito Sans dan Uthmanic Hafs (KFGQPC) | Antarmuka dan teks ayat |
+| API Al-Qur'an | EQuran.id v2 (teks), EveryAyah (audio Khalifah Al Tunaiji), Quran.com (glyph QPC V2), Al Quran Cloud (metadata juz/rub') | Sesuai BR-01 |
+| Font | Nunito Sans dan QPC V2 Font (KFGQPC, 604 halaman) | Antarmuka dan teks ayat |
 | Testing | Vitest (logika), Playwright (alur) | Menguji aturan soal dan alur utama |
 | Package manager | npm | Bawaan Node.js |
 | Version control | Git + GitHub | Riwayat perubahan dan kolaborasi |
@@ -56,5 +56,5 @@ Sediakan proyek Supabase terpisah untuk pengujian dan produksi. File `.env` tida
 
 - [ ] Akses EQuran.id dari browser (CORS) dan syarat penggunaannya.
 - [ ] Batas paket gratis Supabase dan Vercel, serta syarat pemakaiannya.
-- [ ] Lisensi font Uthmanic Hafs.
+- [ ] Lisensi font QPC V2 dan ketentuan penggunaan audio EveryAyah.
 - [ ] Instalasi PWA dan audio offline di Android dan iOS.

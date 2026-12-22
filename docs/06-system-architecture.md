@@ -25,7 +25,7 @@ flowchart TD
     end
 
     HOST["Hosting statis (Vercel)"]
-    QURAN["EQuran.id API<br/>cadangan: Al Quran Cloud"]
+    QURAN["EQuran.id API (teks)<br/>EveryAyah (audio Khalifah Al Tunaiji)<br/>Quran.com + Quran Foundation (glyph & font QPC V2)<br/>Al Quran Cloud (metadata juz/rub')"]
 
     HOST -->|HTTPS| UI
     UI -->|login| AUTH
@@ -44,7 +44,7 @@ flowchart TD
 | Database | PostgreSQL (Supabase) | Relasional, mendukung Row Level Security |
 | Penyimpanan lokal | IndexedDB | Menampung teks ayat dan hasil offline |
 | Authentication | Supabase Auth | Lihat bagian 3 |
-| External API | EQuran.id v2, cadangan Al Quran Cloud | Sesuai BR-01 |
+| External API | EQuran.id v2, EveryAyah, Quran.com, Quran Foundation, Al Quran Cloud | Sesuai BR-01 |
 | Hosting | Vercel (frontend), Supabase Cloud (backend) | Deploy mudah dan mendukung HTTPS |
 
 ## 3. Authentication dan Otorisasi

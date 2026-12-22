@@ -51,7 +51,7 @@ Semua warna dan font lewat token. Tidak ada nilai literal di komponen.
   --salah-lembut: #f7e4df;
 
   /* tipografi */
-  --font-arab: "KFGQPC Uthmanic Hafs", "Amiri Quran", "Scheherazade New", serif;
+  --font-arab: "QPC V2 Font", "Amiri Quran", "Scheherazade New", serif;
   --font-display: "Gabarito", "Plus Jakarta Sans", sans-serif;
   --font-ui: "Plus Jakarta Sans", system-ui, sans-serif;
   --teks-xs: 0.75rem;

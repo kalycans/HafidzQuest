@@ -168,7 +168,15 @@ function listCandidates(mode: QuizMode, range: ResolvedRange, ctx: BuildContext)
 function ayahOption(source: QuranSource, s: number, a: number): Option | null {
   const ayah = source.surah(s)?.ayat[a - 1];
   if (!ayah || ayah.n !== a) return null;
-  return { key: `a:${s}:${a}`, kind: 'ayah', s, a, text: ayah.arab, audio: ayah.audio };
+  return {
+    key: `a:${s}:${a}`,
+    kind: 'ayah',
+    s,
+    a,
+    text: ayah.arab,
+    glyph: ayah.glyph,
+    audio: ayah.audio,
+  };
 }
 
 function surahOption(index: QuranIndex, s: number): Option | null {
@@ -180,7 +188,7 @@ function surahOption(index: QuranIndex, s: number): Option | null {
 function promptOf(source: QuranSource, s: number, a: number): PromptAyah | null {
   const ayah = source.surah(s)?.ayat[a - 1];
   if (!ayah || ayah.n !== a) return null;
-  return { s, a, arab: ayah.arab, audio: ayah.audio };
+  return { s, a, arab: ayah.arab, glyph: ayah.glyph, audio: ayah.audio };
 }
 
 /** Ambil pengecoh dari generator berurutan; teks tidak boleh sama dengan jawaban benar (BR-04). */

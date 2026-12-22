@@ -1,8 +1,15 @@
-// Tipe data acuan Al-Qur'an. Dibentuk oleh scripts/fetch-quran.mjs dari EQuran.id
-// dan metadata Al Quran Cloud. Teks ayat tidak pernah diketik manual (NFR-13).
+// Tipe data acuan Al-Qur'an. Dibentuk oleh scripts/fetch-quran.mjs dari EQuran.id,
+// Quran.com, EveryAyah, Quran Foundation, dan metadata Al Quran Cloud.
+// Teks ayat tidak pernah diketik manual (NFR-13).
 
 export type AyahRef = { s: number; a: number };
 export type Pair = [number, number];
+
+/** Satu deretan glyph QPC V2 pada halaman mushaf p (1-604). */
+export interface GlyphRun {
+  p: number;
+  t: string;
+}
 
 export interface SurahMeta {
   n: number;
@@ -25,6 +32,12 @@ export interface QuranIndex {
   sourceUrl: string;
   qari: string;
   qariName: string;
+  audioSource: string;
+  audioSourceUrl: string;
+  fontName: string;
+  fontSource: string;
+  fontSourceUrl: string;
+  glyphSource: string;
   metaSource: string;
   generatedAt: string;
   totalAyahs: number;
@@ -43,6 +56,8 @@ export interface Ayah {
   arab: string;
   latin: string;
   arti: string;
+  /** Kode glyph QPC V2 per halaman mushaf untuk tampilan ayat. */
+  glyph: GlyphRun[];
   audio: string;
 }
 
