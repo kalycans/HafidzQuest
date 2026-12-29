@@ -190,6 +190,7 @@ export interface SyncQueueItem {
   status: 'pending' | 'syncing' | 'synced' | 'failed';
   retryCount: number;
   lastError?: string;
+  lastErrorCode?: string;
   createdAt: string;
   syncedAt?: string;
 }

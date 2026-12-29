@@ -7,6 +7,7 @@ import {
   listPendingSyncs,
   markSyncDone,
   markSyncFailed,
+  markSyncSyncing,
   type GenqupaStudentIdentity,
 } from '../db/repository';
 import { isSupabaseConfigured, requireSupabase } from './client';
@@ -112,23 +113,97 @@ export function buildSessionSyncPayload(session: QuizSession): Record<string, un
   };
 }
 
+export const SYNC_UPDATED_EVENT = 'hafidzquest:sync-updated';
+
+export interface RpcErrorLike {
+  code?: string | null;
+  message?: string | null;
+  details?: string | null;
+  hint?: string | null;
+  status?: number | null;
+}
+
+export class StudentSyncRpcError extends Error {
+  readonly code?: string;
+
+  constructor(message: string, code?: string) {
+    super(message);
+    this.name = 'StudentSyncRpcError';
+    this.code = code;
+  }
+}
+
+export interface SubmitSessionResult {
+  status: 'synced' | 'duplicate_synced';
+  sessionId: string | null;
+}
+
+export interface SyncBatchOptions {
+  profileId?: string;
+  sessionId?: string;
+}
+
+export interface SyncBatchResult {
+  attempted: number;
+  syncedCount: number;
+  failedCount: number;
+  errors: Array<{ sessionId: string; code?: string; message: string }>;
+}
+
+/**
+ * Menentukan apakah error RPC menandakan `client_session_id` sudah tercatat di `public.game_sessions`.
+ */
+export function isDuplicateClientSessionError(error: RpcErrorLike | null | undefined): boolean {
+  if (!error) return false;
+  const code = (error.code ?? '').trim();
+  if (code === '23505' || error.status === 409) {
+    return true;
+  }
+  const combined = `${error.message ?? ''} ${error.details ?? ''} ${error.hint ?? ''}`.toLowerCase();
+  if (
+    combined.includes('client_session_id') &&
+    (combined.includes('duplicate') ||
+      combined.includes('already exists') ||
+      combined.includes('unique'))
+  ) {
+    return true;
+  }
+  return combined.includes('duplicate key') && combined.includes('game_sessions');
+}
+
 /**
  * Mengirim satu hasil permainan Santri GenQuPa secara idempotent ke Supabase.
+ * Menangkap respons RPC secara eksplisit dan menganggap konflik duplikat `client_session_id` sebagai tersinkron.
  */
 export async function submitStudentSessionResult(
   username: string,
   pin: string,
   payload: Record<string, unknown>,
-): Promise<void> {
+): Promise<SubmitSessionResult> {
   const client = requireSupabase();
-  const { error } = await client.rpc('submit_student_session_result', {
+  const { data, error } = await client.rpc('submit_student_session_result', {
     p_username: username,
     p_pin: pin,
     p_payload: payload,
   });
+
   if (error) {
-    throw new Error(error.message || 'Gagal mengirim hasil latihan ke server.');
+    const rpcErr = error as RpcErrorLike;
+    if (isDuplicateClientSessionError(rpcErr)) {
+      return {
+        status: 'duplicate_synced',
+        sessionId: typeof data === 'string' ? data : null,
+      };
+    }
+    const code = rpcErr.code?.trim() || (rpcErr.status ? String(rpcErr.status) : undefined);
+    const message = rpcErr.message?.trim() || 'Gagal mengirim hasil latihan ke server.';
+    throw new StudentSyncRpcError(message, code);
   }
+
+  return {
+    status: 'synced',
+    sessionId: typeof data === 'string' ? data : null,
+  };
 }
 
 /**
@@ -137,47 +212,81 @@ export async function submitStudentSessionResult(
 export async function queueAndSyncStudentSession(
   profileId: string,
   session: QuizSession,
-): Promise<void> {
+): Promise<SyncBatchResult | null> {
   const payload = buildSessionSyncPayload(session);
   await enqueueSync(profileId, session.id, payload);
   if (typeof navigator !== 'undefined' && navigator.onLine && isSupabaseConfigured) {
-    await syncPendingStudentSessions();
+    return syncPendingStudentSessions({ profileId, sessionId: session.id });
   }
+  return null;
 }
 
-let activeSyncPromise: Promise<number> | null = null;
+let activeSyncPromise: Promise<SyncBatchResult> | null = null;
 
 /**
  * Mengirim seluruh antrean hasil permainan Santri GenQuPa yang tertunda saat offline.
- * Mengembalikan jumlah sesi yang berhasil disinkronkan.
+ * Mengembalikan ringkasan jumlah berhasil, gagal, dan daftar error per sesi.
  */
-export async function syncPendingStudentSessions(): Promise<number> {
-  if (!isSupabaseConfigured) return 0;
-  if (typeof navigator !== 'undefined' && !navigator.onLine) return 0;
-  if (activeSyncPromise) return activeSyncPromise;
+export async function syncPendingStudentSessions(
+  options: SyncBatchOptions = {},
+): Promise<SyncBatchResult> {
+  if (!isSupabaseConfigured || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+    return { attempted: 0, syncedCount: 0, failedCount: 0, errors: [] };
+  }
+  if (activeSyncPromise) {
+    return activeSyncPromise;
+  }
 
   activeSyncPromise = (async () => {
+    let attempted = 0;
     let syncedCount = 0;
+    let failedCount = 0;
+    const errors: Array<{ sessionId: string; code?: string; message: string }> = [];
+
     try {
-      const pending = await listPendingSyncs();
+      const allPending = await listPendingSyncs();
+      const pending = allPending.filter((item) => {
+        if (options.profileId && item.profileId !== options.profileId) return false;
+        if (options.sessionId && item.sessionId !== options.sessionId) return false;
+        return true;
+      });
+
       for (const item of pending) {
         const profile = await getProfile(item.profileId);
-        if (!profile || profile.type !== 'genqupa' || !profile.pin) {
+        if (!profile || profile.type !== 'genqupa') {
           continue;
         }
+        attempted += 1;
+
+        if (!profile.pin) {
+          const message = 'PIN santri tidak ditemukan di sesi lokal. Silakan login ulang.';
+          await markSyncFailed(item.id, message, 'MISSING_PIN');
+          failedCount += 1;
+          errors.push({ sessionId: item.sessionId, code: 'MISSING_PIN', message });
+          continue;
+        }
+
         try {
+          await markSyncSyncing(item.id);
           await submitStudentSessionResult(profile.username, profile.pin, item.payload);
           await markSyncDone(item.id);
           syncedCount += 1;
         } catch (err) {
+          const code = err instanceof StudentSyncRpcError ? err.code : undefined;
           const message = err instanceof Error ? err.message : 'Gagal sinkronisasi';
-          await markSyncFailed(item.id, message);
+          await markSyncFailed(item.id, message, code);
+          failedCount += 1;
+          errors.push({ sessionId: item.sessionId, code, message });
         }
       }
     } finally {
       activeSyncPromise = null;
+      if (attempted > 0 && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent(SYNC_UPDATED_EVENT));
+      }
     }
-    return syncedCount;
+
+    return { attempted, syncedCount, failedCount, errors };
   })();
 
   return activeSyncPromise;

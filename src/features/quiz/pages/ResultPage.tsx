@@ -17,9 +17,14 @@ import {
   modeLabel,
   selectionShort,
 } from '../../../lib/quizLabels';
-import { getSession } from '../../../services/db/repository';
+import { enqueueSync, getSession, getSyncQueueBySessionId } from '../../../services/db/repository';
 import { isQuranLoadError } from '../../../services/quran';
-import type { Question, QuizSession, WrongItem } from '../../../types/quiz';
+import {
+  SYNC_UPDATED_EVENT,
+  buildSessionSyncPayload,
+  syncPendingStudentSessions,
+} from '../../../services/supabase/studentRpc';
+import type { Question, QuizSession, SyncQueueItem, WrongItem } from '../../../types/quiz';
 import { QuizStartError, startSession } from '../hooks/sessionActions';
 import { questionLabelAfterAnswer } from '../logic/bank';
 import { summarizeSession } from '../logic/session';
@@ -146,6 +151,8 @@ export function ResultPage() {
   return (
     <ResultScreen
       session={session}
+      profileId={profileId ?? ''}
+      isGenqupa={profile?.type === 'genqupa'}
       studentName={getStudentDisplayName(profile)}
       replaying={replaying}
       replayError={replayError}
@@ -156,6 +163,8 @@ export function ResultPage() {
 
 interface ResultScreenProps {
   session: QuizSession;
+  profileId: string;
+  isGenqupa: boolean;
   studentName: string;
   replaying: boolean;
   replayError: string | null;
@@ -189,10 +198,56 @@ function repeatContentOf(question: Question): RepeatContent {
   };
 }
 
-function ResultScreen({ session, studentName, replaying, replayError, onReplay }: ResultScreenProps) {
+function ResultScreen({
+  session,
+  profileId,
+  isGenqupa,
+  studentName,
+  replaying,
+  replayError,
+  onReplay,
+}: ResultScreenProps) {
   const summary = useMemo(() => summarizeSession(session), [session]);
   const audio = useAudioPlayer();
   const online = useOnlineStatus();
+  const [syncItem, setSyncItem] = useState<SyncQueueItem | undefined>(undefined);
+  const [syncing, setSyncing] = useState(false);
+
+  const loadSyncState = useCallback(async () => {
+    if (!isGenqupa) return;
+    const item = await getSyncQueueBySessionId(session.id);
+    setSyncItem(item);
+  }, [isGenqupa, session.id]);
+
+  useEffect(() => {
+    void loadSyncState();
+  }, [loadSyncState]);
+
+  useEffect(() => {
+    if (!isGenqupa) return;
+    const onUpdated = () => {
+      void loadSyncState();
+    };
+    window.addEventListener(SYNC_UPDATED_EVENT, onUpdated);
+    return () => window.removeEventListener(SYNC_UPDATED_EVENT, onUpdated);
+  }, [isGenqupa, loadSyncState]);
+
+  const handleManualSync = useCallback(async () => {
+    if (!isGenqupa || !profileId || !online || syncing) return;
+    setSyncing(true);
+    try {
+      const existing = await getSyncQueueBySessionId(session.id);
+      if (!existing) {
+        await enqueueSync(profileId, session.id, buildSessionSyncPayload(session));
+      }
+      await syncPendingStudentSessions({ profileId, sessionId: session.id });
+      await loadSyncState();
+    } finally {
+      setSyncing(false);
+    }
+  }, [isGenqupa, profileId, online, syncing, session, loadSyncState]);
+
+  const syncStatus = syncItem?.status ?? 'pending';
 
   return (
     <PageShell>
@@ -228,14 +283,71 @@ function ResultScreen({ session, studentName, replaying, replayError, onReplay }
               <p className="font-body text-body-md text-on-surface-variant">
                 Akurasi {summary.accuracyPercent}% · {formatDateId(session.finishedAt)}
               </p>
-              <span className="ink-border mt-1 inline-flex items-center gap-1.5 rounded-full bg-mint-surface px-gutter-md py-0.5 font-label text-label-md text-on-mint-surface">
-                <AppIcon name={online ? 'check_circle' : 'cloud_off'} className="h-4 w-4" />
-                <span>
-                  {online
-                    ? 'Tersimpan & tersinkron'
-                    : 'Tersimpan offline (akan sinkron otomatis saat online)'}
+              {isGenqupa ? (
+                <div className="mt-1 flex flex-col items-center gap-gutter-xs">
+                  <span
+                    className={`ink-border inline-flex items-center gap-1.5 rounded-full px-gutter-md py-0.5 font-label text-label-md ${
+                      syncStatus === 'synced'
+                        ? 'bg-mint-surface text-on-mint-surface'
+                        : syncStatus === 'failed'
+                          ? 'bg-pink-surface text-error'
+                          : 'bg-yellow-surface text-on-surface'
+                    }`}
+                  >
+                    <AppIcon
+                      name={
+                        syncStatus === 'synced'
+                          ? 'check_circle'
+                          : syncStatus === 'failed'
+                            ? 'error'
+                            : online
+                              ? 'cloud_upload'
+                              : 'cloud_off'
+                      }
+                      className="h-4 w-4"
+                    />
+                    <span>
+                      {syncStatus === 'synced'
+                        ? 'Tersimpan & tersinkron'
+                        : syncStatus === 'failed'
+                          ? 'Gagal sinkron'
+                          : syncing || syncStatus === 'syncing'
+                            ? 'Menyinkronkan...'
+                            : online
+                              ? 'Menunggu sinkronisasi'
+                              : 'Tersimpan offline (akan sinkron otomatis saat online)'}
+                    </span>
+                  </span>
+                  {syncStatus === 'failed' && syncItem?.lastError ? (
+                    <p className="font-body text-body-md text-error">
+                      {syncItem.lastErrorCode ? `[${syncItem.lastErrorCode}] ` : ''}
+                      {syncItem.lastError}
+                    </p>
+                  ) : null}
+                  {syncStatus !== 'synced' && online ? (
+                    <button
+                      type="button"
+                      disabled={syncing}
+                      onClick={() => void handleManualSync()}
+                      className="press ink-border inline-flex items-center gap-1.5 rounded-full bg-surface px-gutter-md py-1 font-label text-label-md text-on-surface hover:bg-yellow-surface disabled:opacity-40"
+                    >
+                      <AppIcon name={syncing ? 'progress_activity' : 'refresh'} className="h-4 w-4" />
+                      <span>
+                        {syncing
+                          ? 'Menyinkronkan...'
+                          : syncStatus === 'failed'
+                            ? 'Coba Ulang'
+                            : 'Sinkronkan'}
+                      </span>
+                    </button>
+                  ) : null}
+                </div>
+              ) : (
+                <span className="ink-border mt-1 inline-flex items-center gap-1.5 rounded-full bg-mint-surface px-gutter-md py-0.5 font-label text-label-md text-on-mint-surface">
+                  <AppIcon name="check_circle" className="h-4 w-4" />
+                  <span>Tersimpan di perangkat</span>
                 </span>
-              </span>
+              )}
             </div>
           </StackedCard>
         </section>

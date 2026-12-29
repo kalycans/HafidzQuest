@@ -210,8 +210,23 @@ export async function enqueueSync(
 }
 
 export async function listPendingSyncs(): Promise<SyncQueueItem[]> {
-  const items = await db.syncQueue.where('status').anyOf(['pending', 'failed']).toArray();
+  const items = await db.syncQueue.where('status').anyOf(['pending', 'failed', 'syncing']).toArray();
   return items.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+export async function listSyncQueueByProfile(profileId: string): Promise<SyncQueueItem[]> {
+  const items = await db.syncQueue.where('profileId').equals(profileId).toArray();
+  return items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function getSyncQueueBySessionId(sessionId: string): Promise<SyncQueueItem | undefined> {
+  return db.syncQueue.where('sessionId').equals(sessionId).first();
+}
+
+export async function markSyncSyncing(id: string): Promise<void> {
+  await db.syncQueue.update(id, {
+    status: 'syncing',
+  });
 }
 
 export async function markSyncDone(id: string, now = new Date()): Promise<void> {
@@ -219,16 +234,18 @@ export async function markSyncDone(id: string, now = new Date()): Promise<void> 
     status: 'synced',
     syncedAt: now.toISOString(),
     lastError: undefined,
+    lastErrorCode: undefined,
   });
 }
 
-export async function markSyncFailed(id: string, error: string): Promise<void> {
+export async function markSyncFailed(id: string, error: string, errorCode?: string): Promise<void> {
   const item = await db.syncQueue.get(id);
   if (!item) return;
   await db.syncQueue.update(id, {
     status: 'failed',
     retryCount: item.retryCount + 1,
     lastError: error,
+    lastErrorCode: errorCode,
   });
 }
 
