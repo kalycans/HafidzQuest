@@ -8,6 +8,7 @@ import {
   candidateCountForSelection,
   isBasmalahAyah,
   isDuplicateAyah,
+  juzOfAyah,
   normalizeOptionCount,
   questionKeyFor,
   questionLabelAfterAnswer,
@@ -339,13 +340,13 @@ describe('Sambung Surat (FR-11, BR-14, BR-16, AC-15)', () => {
     }
   });
 
-  it('BR-03: rentang dua surat (58-59) memakai pengecoh dalam rentang lalu surat terdekat', () => {
+  it('BR-03: rentang dua surat (58-59) memakai pengecoh dalam rentang lalu Juz 28 terdekat', () => {
     const res = bank('sambung_surat', juzLain(28, '1/4'), { target: 100 });
     expect(res.questions).toHaveLength(1);
     const q = res.questions[0];
     expect(q.key).toBe('ss:58');
     expect(q.correctKey).toBe('a:59:1'); // ayat pertama surat berikutnya (di dalam rentang)
-    expect(q.options.map((o) => o.key).sort()).toEqual(['a:57:1', 'a:58:1', 'a:59:1', 'a:60:1']);
+    expect(q.options.map((o) => o.key).sort()).toEqual(['a:58:1', 'a:59:1', 'a:60:1', 'a:62:1']);
   });
 
   it('BR-14: jawaban benar boleh berada di luar rentang (akhir Juz 29 → awal Juz 30)', () => {
@@ -447,7 +448,7 @@ describe('Tebak Nama Surat (FR-25, BR-03, BR-04, BR-05, BR-06, AC-07)', () => {
     }
   });
 
-  it('BR-03: rentang 58-59 memakai pengecoh dalam rentang lalu surat terdekat', () => {
+  it('BR-03: rentang 58-59 memakai pengecoh dalam rentang lalu Juz 28 terdekat', () => {
     const res = bank('tebak_surat', juzLain(28, '1/4'), { target: 100_000 });
     expect(res.questions.length).toBeGreaterThan(0);
     const q58 = res.questions.find((q) => q.candidate.s === 58)!;
@@ -455,12 +456,12 @@ describe('Tebak Nama Surat (FR-25, BR-03, BR-04, BR-05, BR-06, AC-07)', () => {
     expect(q59.key).not.toBe('ts:59:1'); // 59:1 kembar dengan 61:1 → dilewati
     expect(res.questions.some((q) => q.key === 'ts:59:1')).toBe(false);
 
-    // 58: pengecoh 59 (dalam rentang), lalu 57 dan 56 (terdekat di luar rentang).
+    // 58: pengecoh 59 (dalam rentang), lalu 60 dan 61 (surat lain di Juz 28).
     expectWellFormedOptions(q58);
-    expect(q58.options.map((o) => o.s).sort((a, b) => a - b)).toEqual([56, 57, 58, 59]);
-    // 59: pengecoh 58 (dalam rentang), lalu 60 dan 57 (terdekat di luar rentang).
+    expect(q58.options.map((o) => o.s).sort((a, b) => a - b)).toEqual([58, 59, 60, 61]);
+    // 59: pengecoh 58 (dalam rentang), lalu 60 dan 61 (surat lain di Juz 28).
     expectWellFormedOptions(q59);
-    expect(q59.options.map((o) => o.s).sort((a, b) => a - b)).toEqual([57, 58, 59, 60]);
+    expect(q59.options.map((o) => o.s).sort((a, b) => a - b)).toEqual([58, 59, 60, 61]);
   });
 
   it('jumlah pilihan 3 berlaku juga dan tetap satu jawaban benar', () => {
@@ -605,5 +606,33 @@ describe('Variasi soal & anti-repeat lintas sesi (bank >= 100 item)', () => {
     // 2 sesi beruntun pada Juz yang sama tidak mengulang soal dari sesi pertama
     const overlap = sesi2Keys.filter((k) => sesi1Keys.includes(k));
     expect(overlap).toHaveLength(0);
+  });
+
+  it('soal Juz 30 (termasuk QS. An-Nas) hanya menghasilkan distractor dari Juz 30', () => {
+    for (const mode of ['sambung_ayat', 'sambung_surat', 'tebak_surat'] as const) {
+      const res = bank(mode, juz30('full'), { target: 200, rng: mulberry32(77) });
+      expect(res.questions.length).toBeGreaterThan(0);
+
+      for (const q of res.questions) {
+        for (const opt of q.options) {
+          expect(opt.s).toBeGreaterThanOrEqual(78);
+          expect(opt.s).toBeLessThanOrEqual(114);
+          if (opt.a !== undefined) {
+            expect(juzOfAyah(testIndex, opt.s, opt.a)).toBe(30);
+          }
+        }
+      }
+
+      if (mode === 'sambung_ayat' || mode === 'tebak_surat') {
+        const anNasQuestions = res.questions.filter((q) => q.candidate.s === 114);
+        expect(anNasQuestions.length).toBeGreaterThan(0);
+        for (const q of anNasQuestions) {
+          for (const opt of q.options) {
+            expect(opt.s).toBeGreaterThanOrEqual(78);
+            expect(opt.s).toBeLessThanOrEqual(114);
+          }
+        }
+      }
+    }
   });
 });

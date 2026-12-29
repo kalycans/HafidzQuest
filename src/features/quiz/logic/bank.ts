@@ -67,6 +67,49 @@ function refSets(index: QuranIndex) {
   return { duplicates, basmalah };
 }
 
+function compareAyahRef(s1: number, a1: number, s2: number, a2: number): number {
+  if (s1 !== s2) return s1 - s2;
+  return a1 - a2;
+}
+
+/** Menentukan nomor Juz (1..30) tempat ayat (s, a) berada berdasarkan metadata rub'. */
+export function juzOfAyah(index: QuranIndex, s: number, a: number): number | null {
+  for (const r of index.rubs) {
+    if (
+      compareAyahRef(s, a, r.start[0], r.start[1]) >= 0 &&
+      compareAyahRef(s, a, r.end[0], r.end[1]) <= 0
+    ) {
+      return r.juz;
+    }
+  }
+  return null;
+}
+
+/** Daftar nomor Juz yang tercakup oleh RangeSelection aktif. */
+function allowedJuzSetForRange(range: ResolvedRange): Set<number> {
+  const sel = range.selection;
+  if (sel.category === 'custom') {
+    const start = sel.juz;
+    const end = sel.endJuz ?? sel.juz;
+    const set = new Set<number>();
+    for (let j = start; j <= end; j++) set.add(j);
+    return set;
+  }
+  return new Set([sel.juz]);
+}
+
+/** Daftar surat yang seluruhnya atau sebagian berada di dalam himpunan Juz yang diizinkan. */
+function surahsInJuzSet(index: QuranIndex, juzSet: Set<number>): Set<number> {
+  const allowed = new Set<number>();
+  for (const r of index.rubs) {
+    if (!juzSet.has(r.juz)) continue;
+    for (let s = r.start[0]; s <= r.end[0]; s++) {
+      allowed.add(s);
+    }
+  }
+  return allowed;
+}
+
 export function isDuplicateAyah(index: QuranIndex, s: number, a: number): boolean {
   return index.duplicateAyahs.some(([ds, da]) => ds === s && da === a);
 }
@@ -270,26 +313,45 @@ function buildSambungAyat(ref: AyahRef, key: string, ctx: BuildContext): Questio
     return true;
   };
 
-  // Pengecoh: ayat lanjutan dari kandidat lain di rentang, utamakan surat yang sama (BR-03).
+  const qJuz = juzOfAyah(index, s, a) ?? range.selection.juz;
+  const allowedJuzSet = allowedJuzSetForRange(range);
+  const sameJuzSurahs = surahsInJuzSet(index, new Set([qJuz]));
+  const allowedScopeSurahs = surahsInJuzSet(index, allowedJuzSet);
+
+  const isInAllowedJuz = (cs: number, ca: number, juzSet: Set<number>): boolean => {
+    const j = juzOfAyah(index, cs, ca);
+    return j !== null && juzSet.has(j);
+  };
+
+  // Pengecoh: prioritaskan ayat di surat yang sama (BR-03), lalu surat berbeda di Juz yang sama,
+  // lalu cakupan Juz yang diizinkan user. Jangan pernah keluar ke Juz lain di luar cakupan soal.
   function* pool(): Generator<Option | null> {
-    // 1. Surat yang sama
+    // 1. Ayat lain di surat yang sama (tetap di Juz yang sama)
     for (let ca = 1; ca < meta!.count; ca++) {
       if (ca === a) continue;
       if (!allowedAnswer(s, ca)) continue;
+      if (!isInAllowedJuz(s, ca + 1, new Set([qJuz]))) continue;
       yield ayahOption(source, s, ca + 1);
     }
-    // 2. Surat lain di dalam rentang, terdekat dulu
-    const inRange = surahsByProximity(index, s, (all) => all.filter((x) => x.n !== s && range.surahs.includes(x.n)));
-    for (const m of inRange) {
+    // 2. Surat berbeda di dalam rentang & Juz yang sama
+    const diffSurahSameJuzInRange = surahsByProximity(index, s, (all) =>
+      all.filter((x) => x.n !== s && range.surahs.includes(x.n) && sameJuzSurahs.has(x.n)),
+    );
+    for (const m of diffSurahSameJuzInRange) {
       for (let ca = 1; ca < m.count; ca++) {
         if (!allowedAnswer(m.n, ca)) continue;
+        if (!isInAllowedJuz(m.n, ca + 1, new Set([qJuz]))) continue;
         yield ayahOption(source, m.n, ca + 1);
       }
     }
-    // 3. Cadangan: surat terdekat di luar rentang yang sudah dimuat (BR-03 "rentang terdekat").
-    const outside = surahsByProximity(index, s, (all) => all.filter((x) => !range.surahs.includes(x.n)));
-    for (const m of outside) {
+    // 3. Fallback bertingkat: surat lain dalam cakupan Juz yang diizinkan (mis. rentang sempit)
+    const sameScopeFallback = surahsByProximity(index, s, (all) =>
+      all.filter((x) => allowedScopeSurahs.has(x.n)),
+    );
+    for (const m of sameScopeFallback) {
       for (let ca = 1; ca < m.count; ca++) {
+        if (m.n === s && ca === a) continue;
+        if (!isInAllowedJuz(m.n, ca + 1, allowedJuzSet)) continue;
         if (basmalah.has(pairKey(m.n, ca)) || basmalah.has(pairKey(m.n, ca + 1))) continue;
         if (isChallenge && (duplicates.has(pairKey(m.n, ca)) || duplicates.has(pairKey(m.n, ca + 1)))) {
           continue;
@@ -385,24 +447,40 @@ function buildSambungSurat(ref: AyahRef, key: string, ctx: BuildContext): Questi
   const takeTwo = prompt.length === 2;
 
   // Pengecoh: ayat pertama surat lain, bukan basmalah pembuka (BR-06).
-  // Utamakan yang berada di rentang, terdekat dengan surat jawaban (BR-03).
+  // Dikunci ke Juz yang sama / cakupan Juz aktif agar tidak bocor ke Juz lain.
   const basmalah = new Set(index.basmalahAyahs.map(([bs, ba]) => `${bs}:${ba}`));
+  const qJuz = juzOfAyah(index, s, meta.count) ?? range.selection.juz;
+  const allowedJuzSet = allowedJuzSetForRange(range);
+  const sameJuzSurahs = surahsInJuzSet(index, new Set([qJuz]));
+  const allowedScopeSurahs = surahsInJuzSet(index, allowedJuzSet);
+
   function* pool(): Generator<Option | null> {
     const answerSurah = s + 1;
-    const inRange = index.surahs
-      .filter((x) => x.n !== answerSurah && range.surahs.includes(x.n))
+    // 1. Surat lain di dalam rentang & Juz yang sama
+    const inRangeSameJuz = index.surahs
+      .filter((x) => x.n !== answerSurah && range.surahs.includes(x.n) && sameJuzSurahs.has(x.n))
       .sort((x, y) => Math.abs(x.n - answerSurah) - Math.abs(y.n - answerSurah) || x.n - y.n);
-    for (const m of inRange) {
+    for (const m of inRangeSameJuz) {
       if (basmalah.has(`${m.n}:1`)) continue;
       yield ayahOption(source, m.n, 1);
     }
-    // Surat di luar rentang, terdekat dulu. An-Nas boleh menjadi pengecoh, bukan soal.
-    const outside = index.surahs
-      .filter((x) => x.n !== answerSurah && !range.surahs.includes(x.n))
+    // 2. Fallback bertingkat: surat lain di dalam cakupan Juz yang diizinkan user
+    const inAllowedScope = index.surahs
+      .filter((x) => x.n !== answerSurah && !range.surahs.includes(x.n) && allowedScopeSurahs.has(x.n))
       .sort((x, y) => Math.abs(x.n - answerSurah) - Math.abs(y.n - answerSurah) || x.n - y.n);
-    for (const m of outside) {
+    for (const m of inAllowedScope) {
       if (basmalah.has(`${m.n}:1`)) continue;
       yield ayahOption(source, m.n, 1);
+    }
+    // 3. Hanya jika Juz tunggal memiliki < optionCount surat (mis. Juz 1/2), pakai surat terdekat
+    if (allowedScopeSurahs.size < optionCount) {
+      const outside = index.surahs
+        .filter((x) => x.n !== answerSurah && !allowedScopeSurahs.has(x.n))
+        .sort((x, y) => Math.abs(x.n - answerSurah) - Math.abs(y.n - answerSurah) || x.n - y.n);
+      for (const m of outside) {
+        if (basmalah.has(`${m.n}:1`)) continue;
+        yield ayahOption(source, m.n, 1);
+      }
     }
   }
 
@@ -437,15 +515,26 @@ function buildTebakSurat(ref: AyahRef, key: string, ctx: BuildContext): Question
   const correct = surahOption(index, s);
   if (!prompt || !correct) return null;
 
+  const qJuz = juzOfAyah(index, s, a) ?? range.selection.juz;
+  const allowedJuzSet = allowedJuzSetForRange(range);
+  const sameJuzSurahs = surahsInJuzSet(index, new Set([qJuz]));
+  const allowedScopeSurahs = surahsInJuzSet(index, allowedJuzSet);
+
   function* pool(): Generator<Option | null> {
-    const inRange = index.surahs
-      .filter((x) => x.n !== s && range.surahs.includes(x.n))
+    const inRangeSameJuz = index.surahs
+      .filter((x) => x.n !== s && range.surahs.includes(x.n) && sameJuzSurahs.has(x.n))
       .sort((x, y) => Math.abs(x.n - s) - Math.abs(y.n - s) || x.n - y.n);
-    for (const m of inRange) yield surahOption(index, m.n);
-    const outside = index.surahs
-      .filter((x) => x.n !== s && !range.surahs.includes(x.n))
+    for (const m of inRangeSameJuz) yield surahOption(index, m.n);
+    const inAllowedScope = index.surahs
+      .filter((x) => x.n !== s && !range.surahs.includes(x.n) && allowedScopeSurahs.has(x.n))
       .sort((x, y) => Math.abs(x.n - s) - Math.abs(y.n - s) || x.n - y.n);
-    for (const m of outside) yield surahOption(index, m.n);
+    for (const m of inAllowedScope) yield surahOption(index, m.n);
+    if (allowedScopeSurahs.size < optionCount) {
+      const outside = index.surahs
+        .filter((x) => x.n !== s && !allowedScopeSurahs.has(x.n))
+        .sort((x, y) => Math.abs(x.n - s) - Math.abs(y.n - s) || x.n - y.n);
+      for (const m of outside) yield surahOption(index, m.n);
+    }
   }
 
   // BR-04: teks pengecoh (nama surat) tidak boleh sama dengan jawaban benar; nama surat unik.
