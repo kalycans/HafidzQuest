@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Navigate, Outlet, createBrowserRouter, useLocation } from 'react-router-dom';
 import { useProfile } from '../components/ProfileContext';
 import { LoadingState } from '../components/States';
+import { UpdateBanner } from '../components/UpdateBanner';
 import { AdminLoginPage } from '../features/admin/pages/AdminLoginPage';
 import { AdminPendingPage } from '../features/admin/pages/AdminPendingPage';
 import { SuperadminDashboardPage } from '../features/admin/pages/SuperadminDashboardPage';
@@ -24,7 +25,12 @@ function RootLayout() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <UpdateBanner />
+    </>
+  );
 }
 
 /** Halaman santri hanya bisa dibuka setelah profil aktif tersedia (gerbang H-02). */
