@@ -21,3 +21,45 @@ export function shuffle<T>(items: readonly T[], rng: Rng): T[] {
   }
   return out;
 }
+
+/**
+ * Stratified shuffle berdasarkan surat (dan otomatis menyebar lintas juz):
+ * - Mengelompokkan item per surat
+ * - Mengacak urutan item di dalam tiap surat (Fisher-Yates)
+ * - Mengacak urutan antar-surat (Fisher-Yates)
+ * - Mengambil bergiliran (round-robin) agar soal beruntun tidak menumpuk di 1 surat.
+ */
+export function stratifiedShuffleByJuzAndSurah<T>(
+  items: readonly T[],
+  getSurah: (item: T) => number,
+  rng: Rng,
+): T[] {
+  if (items.length <= 1) return [...items];
+
+  const buckets = new Map<number, T[]>();
+  for (const item of items) {
+    const s = getSurah(item);
+    const list = buckets.get(s);
+    if (list) list.push(item);
+    else buckets.set(s, [item]);
+  }
+
+  const shuffledBuckets = shuffle([...buckets.keys()], rng).map((s) =>
+    shuffle(buckets.get(s)!, rng),
+  );
+
+  const out: T[] = [];
+  let round = 0;
+  let added = true;
+  while (added) {
+    added = false;
+    for (const bucket of shuffledBuckets) {
+      if (round < bucket.length) {
+        out.push(bucket[round]);
+        added = true;
+      }
+    }
+    round += 1;
+  }
+  return out;
+}

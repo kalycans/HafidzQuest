@@ -1,17 +1,21 @@
 import type { Profile, QuizMode, QuizSession, RangeSelection, StoredBank } from '../../../types/quiz';
 import type { QuranSource } from '../../../types/quran';
 import { isValidSelection, modeAvailability } from '../logic/range';
-import { normalizeOptionCount } from '../logic/bank';
+import { SESSION_BANK_TARGET, buildQuestionBank, normalizeOptionCount } from '../logic/bank';
 import {
   bankKeyFor,
   createEmptyBank,
   drawSessionFromBank,
   type DrawSessionResult,
 } from '../logic/session';
-import { buildQuestionBank } from '../logic/bank';
-import { mulberry32 } from '../logic/rng';
+import { mulberry32, shuffle, stratifiedShuffleByJuzAndSurah } from '../logic/rng';
 import { makeId } from '../../../lib/id';
 import { quranIndex, loadQuranSource } from '../../../services/quran';
+import {
+  getRecentQuestionKeys,
+  recentKeyFor,
+  recordRecentQuestionKeys,
+} from '../../../services/db/recentQuestions';
 import {
   getBank,
   saveBank,
@@ -152,9 +156,10 @@ export async function startSession(args: StartSessionArgs): Promise<StartSession
   });
   const seed = freshSeed();
   let buildCounter = 0;
+  const studentKey = profile.studentId ?? profile.id;
+  const recentKeys = getRecentQuestionKeys(studentKey, mode, selection);
+  const recentSet = new Set(recentKeys);
 
-  // Materi Al-Qur'an baru dimuat bila bank belum ada atau perlu diisi ulang.
-  // Bank yang masih tersedia dipakai langsung agar "Mulai lagi" tidak menunggu jaringan.
   let sourcePromise: Promise<QuranSource> | null = null;
   const loadSource = () => (sourcePromise ??= loadQuranSource(selection));
   const freshBuilder =
@@ -167,7 +172,8 @@ export async function startSession(args: StartSessionArgs): Promise<StartSession
         source,
         optionCount,
         isChallenge,
-        unseenFirst: input.unseenFirst,
+        target: SESSION_BANK_TARGET,
+        unseenFirst: [...recentKeys, ...input.unseenFirst],
         excludeKeys: input.excludeKeys,
         rng: mulberry32((seed + buildCounter * 0x9e3779b9) >>> 0),
       });
@@ -175,19 +181,21 @@ export async function startSession(args: StartSessionArgs): Promise<StartSession
 
   const existing = await getBank(key);
   let bank: StoredBank;
-  if (existing && existing.questions.length > 0) {
-    bank = existing;
-  } else {
+  // Selalu bangun bank baru teracak (Fisher-Yates + stratified) dari materi bila tersedia;
+  // hanya fallback ke bank Dexie bila offline dan materi belum ter-cache, namun tetap diacak ulang.
+  try {
     const source = await loadSource();
-    const questions = buildQuestionBank({
+    const freshQuestions = buildQuestionBank({
       mode,
       selection,
       source,
       optionCount,
       isChallenge,
+      target: SESSION_BANK_TARGET,
+      unseenFirst: recentKeys,
       rng: mulberry32(seed),
     });
-    if (questions.length === 0) {
+    if (freshQuestions.length === 0) {
       throw new QuizStartError('Belum ada soal yang bisa dibuat untuk rentang ini. Coba pilih rentang atau mode lain.');
     }
     bank = createEmptyBank({
@@ -198,9 +206,30 @@ export async function startSession(args: StartSessionArgs): Promise<StartSession
       optionCount,
       isChallenge,
       source: source.index.source,
-      questions,
+      questions: freshQuestions,
       nowIso,
     });
+  } catch (err) {
+    if (err instanceof QuizStartError) throw err;
+    if (!existing || existing.questions.length === 0) {
+      throw err;
+    }
+    const rng = mulberry32(seed);
+    const notRecent = existing.questions.filter(
+      (q) => !recentSet.has(recentKeyFor(q.mode, q.candidate)),
+    );
+    const fromRecent = existing.questions.filter((q) =>
+      recentSet.has(recentKeyFor(q.mode, q.candidate)),
+    );
+    const reordered = [
+      ...stratifiedShuffleByJuzAndSurah(notRecent, (q) => q.candidate.s, rng),
+      ...stratifiedShuffleByJuzAndSurah(fromRecent, (q) => q.candidate.s, rng),
+    ];
+    bank = {
+      ...existing,
+      questions: reordered,
+      servedKeys: [],
+    };
   }
 
   const drawArgs = {
@@ -238,9 +267,24 @@ export async function startSession(args: StartSessionArgs): Promise<StartSession
     }
   }
 
-  const finalSession: QuizSession = args.isExpertVoice
-    ? { ...drawn.session, isExpertVoice: true }
-    : drawn.session;
+  const optionShuffleRng = mulberry32((seed ^ 0x27d4eb2d) >>> 0);
+  const shuffledSessionQuestions = drawn.session.questions.map((q) => ({
+    ...q,
+    options: shuffle(q.options, optionShuffleRng),
+  }));
+
+  const finalSession: QuizSession = {
+    ...drawn.session,
+    questions: shuffledSessionQuestions,
+    ...(args.isExpertVoice ? { isExpertVoice: true } : {}),
+  };
+
+  recordRecentQuestionKeys(
+    studentKey,
+    mode,
+    selection,
+    finalSession.questions.map((q) => recentKeyFor(q.mode, q.candidate)),
+  );
 
   const nextProfile: Profile = {
     ...profile,

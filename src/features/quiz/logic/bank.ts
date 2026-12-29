@@ -9,7 +9,9 @@ import type {
 } from '../../../types/quiz';
 import type { AyahRef, QuranIndex, QuranSource, SurahMeta } from '../../../types/quran';
 import { BANK_TARGET, eligibleEndingSurahs, resolveRange, type ResolvedRange } from './range';
-import { shuffle } from './rng';
+import { shuffle, stratifiedShuffleByJuzAndSurah } from './rng';
+
+export const SESSION_BANK_TARGET = 120;
 
 // Pembuat bank soal (FR-30, BR-01 s.d. BR-06, BR-13, BR-14, BR-16).
 // Semua fungsi murni: teks ayat berasal dari QuranSource yang sudah dimuat.
@@ -96,9 +98,26 @@ export function buildQuestionBankWithStats(opts: BuildBankOptions): BuildBankSta
   if (candidates.length === 0) return { questions: [], candidateCount: 0 };
 
   const target = Math.max(0, Math.min(opts.target ?? BANK_TARGET, candidates.length));
-  const unseen = new Set(opts.unseenFirst ?? []);
+  const unseenList = [...(opts.unseenFirst ?? [])];
+  const unseen = new Set(unseenList);
+  const unseenOrder = new Map<string, number>();
+  unseenList.forEach((k, idx) => {
+    if (!unseenOrder.has(k)) unseenOrder.set(k, idx);
+  });
   const excluded = new Set(opts.excludeKeys ?? []);
   const built = new Map<string, Question>();
+
+  const isRecentOrUnseen = (ref: AyahRef): boolean => {
+    const qKey = questionKeyFor(mode, ref);
+    const rKey = `${ref.s}:${ref.a}:${mode}`;
+    return unseen.has(qKey) || unseen.has(rKey);
+  };
+
+  const recentRank = (ref: AyahRef): number => {
+    const qKey = questionKeyFor(mode, ref);
+    const rKey = `${ref.s}:${ref.a}:${mode}`;
+    return unseenOrder.get(rKey) ?? unseenOrder.get(qKey) ?? Number.MAX_SAFE_INTEGER;
+  };
 
   const tryCandidate = (ref: AyahRef): boolean => {
     const key = questionKeyFor(mode, ref);
@@ -109,22 +128,29 @@ export function buildQuestionBankWithStats(opts: BuildBankOptions): BuildBankSta
     return true;
   };
 
-  // Pass 1: kandidat yang belum pernah keluar (BR-19).
-  const first = shuffle(candidates, rng);
+  // Pass 1: stratified shuffle per surat & juz untuk kandidat yang belum ada di riwayat.
+  const first = stratifiedShuffleByJuzAndSurah(candidates, (ref) => ref.s, rng);
   for (const ref of first) {
     if (built.size >= target) break;
-    if (unseen.has(questionKeyFor(mode, ref))) continue;
+    if (isRecentOrUnseen(ref)) continue;
     tryCandidate(ref);
   }
-  // Pass 2: bila belum cukup, pakai juga kandidat yang sudah pernah keluar.
+  // Pass 2: bila kandidat tersisa kurang dari target, isi dari riwayat terlama terlebih dulu lalu acak ulang.
   if (built.size < target) {
-    for (const ref of first) {
+    const oldestFirst = [...first]
+      .filter((ref) => isRecentOrUnseen(ref))
+      .sort((a, b) => recentRank(a) - recentRank(b));
+    for (const ref of oldestFirst) {
       if (built.size >= target) break;
       tryCandidate(ref);
     }
   }
 
-  const questions = [...built.values()];
+  const questions = stratifiedShuffleByJuzAndSurah(
+    [...built.values()],
+    (q) => q.candidate.s,
+    rng,
+  );
   return { questions, candidateCount: candidates.length };
 }
 

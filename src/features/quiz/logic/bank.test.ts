@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Question, RangeSelection } from '../../../types/quiz';
 import {
+  SESSION_BANK_TARGET,
   bankSizeForSelection,
   buildQuestionBank,
   buildQuestionBankWithStats,
@@ -574,5 +575,35 @@ describe('Pemilihan potongan ayat Sambung Surat (panjang vs pendek)', () => {
     const last = shortVerse(8, 'ذَٰلِكَ لِمَنْ خَشِيَ رَبَّهُ');
     const picked = selectSambungSuratPromptAyahs(last, prev, () => 0.1);
     expect(picked).toEqual([last]);
+  });
+});
+
+describe('Variasi soal & anti-repeat lintas sesi (bank >= 100 item)', () => {
+  it('membangun bank >= 100 soal untuk Juz 30 Full dan menjaga 2 sesi beruntun tanpa overlap', () => {
+    const bank1 = bank('sambung_ayat', juz30('full'), {
+      target: SESSION_BANK_TARGET,
+      rng: mulberry32(101),
+    });
+    expect(bank1.questions.length).toBeGreaterThanOrEqual(100);
+
+    const sesi1 = bank1.questions.slice(0, 10);
+    const sesi1Keys = sesi1.map((q) => q.key);
+    // Tidak ada duplikat prompt dalam 1 sesi
+    expect(new Set(sesi1Keys).size).toBe(10);
+
+    const recentKeys = sesi1.map((q) => `${q.candidate.s}:${q.candidate.a}:${q.mode}`);
+
+    const bank2 = bank('sambung_ayat', juz30('full'), {
+      target: SESSION_BANK_TARGET,
+      unseenFirst: recentKeys,
+      rng: mulberry32(202),
+    });
+    const sesi2 = bank2.questions.slice(0, 10);
+    const sesi2Keys = sesi2.map((q) => q.key);
+    expect(new Set(sesi2Keys).size).toBe(10);
+
+    // 2 sesi beruntun pada Juz yang sama tidak mengulang soal dari sesi pertama
+    const overlap = sesi2Keys.filter((k) => sesi1Keys.includes(k));
+    expect(overlap).toHaveLength(0);
   });
 });
