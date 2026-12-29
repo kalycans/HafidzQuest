@@ -177,14 +177,27 @@ export function withUmumQuotaIncrement(profile: Profile, today: string, answered
   };
 }
 
-/** Menghapus profil beserta seluruh sesi, bank soal, dan antrean sinkronisasinya (FR-29, AC-18). */
+/** Menghapus profil beserta seluruh sesi, bank soal, riwayat salah, dan antrean sinkronisasinya (FR-29, AC-18). */
 export async function deleteProfileCascade(profileId: string): Promise<void> {
-  await db.transaction('rw', db.profiles, db.sessions, db.banks, db.syncQueue, async () => {
-    await db.sessions.where('profileId').equals(profileId).delete();
-    await db.banks.where('profileId').equals(profileId).delete();
-    await db.syncQueue.where('profileId').equals(profileId).delete();
-    await db.profiles.delete(profileId);
-  });
+  await db.transaction(
+    'rw',
+    db.profiles,
+    db.sessions,
+    db.banks,
+    db.syncQueue,
+    db.mistakeHistory,
+    async () => {
+      const profile = await db.profiles.get(profileId);
+      await db.sessions.where('profileId').equals(profileId).delete();
+      await db.banks.where('profileId').equals(profileId).delete();
+      await db.syncQueue.where('profileId').equals(profileId).delete();
+      await db.mistakeHistory.where('studentId').equals(profileId).delete();
+      if (profile?.studentId && profile.studentId !== profileId) {
+        await db.mistakeHistory.where('studentId').equals(profile.studentId).delete();
+      }
+      await db.profiles.delete(profileId);
+    },
+  );
   if (getActiveProfileId() === profileId) setActiveProfileId(null);
 }
 

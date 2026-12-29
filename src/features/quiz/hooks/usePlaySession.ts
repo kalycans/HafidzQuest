@@ -7,6 +7,7 @@ import {
   saveSession,
   withUmumQuotaIncrement,
 } from '../../../services/db/repository';
+import { recordQuestionMistake } from '../../../services/db/mistakeHistory';
 import { queueAndSyncStudentSession } from '../../../services/supabase/studentRpc';
 import { isQuranLoadError } from '../../../services/quran';
 import { recordActiveDate, toLocalDateString } from '../logic/lantern';
@@ -170,15 +171,31 @@ export function usePlaySession(sessionId: string) {
     (optionKey: string) => {
       if (!session || session.status === 'finished' || isCurrentAnswered(session)) return;
       setActionError(null);
-      const next = answerQuestion(session, optionKey, new Date().toISOString());
+      const answeredAt = new Date().toISOString();
+      const next = answerQuestion(session, optionKey, answeredAt);
       if (next === session) return;
       // Umpan balik langsung (< 200 ms); penyimpanan berjalan di latar.
       setSession(next);
       void saveSession(next).catch(() => {
         setActionError('Jawaban belum tersimpan di perangkat. Periksa penyimpanan lalu coba lagi.');
       });
+
+      const lastAnswer = next.answers[next.answers.length - 1];
+      const currentQuestion = session.questions[session.currentIndex];
+      if (lastAnswer && !lastAnswer.isCorrect && currentQuestion && profile) {
+        const studentKey = profile.studentId ?? profile.id;
+        void recordQuestionMistake({
+          studentId: studentKey,
+          question: currentQuestion,
+          mode: session.isExpertVoice ? 'expert_voice' : session.mode,
+          juz: session.selection.juz,
+          wrongAt: answeredAt,
+        }).catch(() => {
+          // Pencatatan riwayat kesalahan bersifat ringan dan tidak memblokir kuis.
+        });
+      }
     },
-    [session],
+    [session, profile],
   );
 
   const goNext = useCallback(async () => {

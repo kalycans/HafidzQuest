@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import type {
+  MistakeHistoryEntry,
   Profile,
   QuizSession,
   StoredBank,
@@ -15,6 +16,7 @@ export class HafidzQuestDB extends Dexie {
   banks!: Table<StoredBank, string>;
   syncQueue!: Table<SyncQueueItem, string>;
   voiceSubmissions!: Table<VoiceSubmissionItem, string>;
+  mistakeHistory!: Table<MistakeHistoryEntry, string>;
 
   constructor() {
     super('hafidzquest');
@@ -35,6 +37,14 @@ export class HafidzQuestDB extends Dexie {
       banks: 'key, profileId',
       syncQueue: 'id, profileId, sessionId, status, createdAt',
       voiceSubmissions: 'id, sessionId, questionKey, status, createdAt',
+    });
+    this.version(4).stores({
+      profiles: 'id, createdAt, type',
+      sessions: 'id, profileId, status, startedAt, finishedAt, [profileId+status]',
+      banks: 'key, profileId',
+      syncQueue: 'id, profileId, sessionId, status, createdAt',
+      voiceSubmissions: 'id, sessionId, questionKey, status, createdAt',
+      mistakeHistory: 'id, studentId, mode, wrongCount, lastWrongAt, [studentId+surahNumber+startAyah+mode]',
     });
   }
 }

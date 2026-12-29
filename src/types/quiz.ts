@@ -210,3 +210,18 @@ export interface VoiceSubmissionItem {
   confidence?: number;
   createdAt: string;
 }
+
+export type MistakeMode = QuizMode | 'expert_voice';
+
+export interface MistakeHistoryEntry {
+  /** Kunci komposit `${studentId}:${mode}:${surahNumber}:${startAyah}` */
+  id: string;
+  studentId: string;
+  surahNumber: number;
+  startAyah: number;
+  endAyah?: number;
+  juz: number;
+  mode: MistakeMode;
+  wrongCount: number;
+  lastWrongAt: string;
+}
